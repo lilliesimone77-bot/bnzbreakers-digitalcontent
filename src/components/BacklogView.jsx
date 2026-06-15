@@ -4,161 +4,150 @@ const SECTIONS = [
   {
     id: "videography",
     label: "Videography",
-    emoji: "🎬",
-    color: "#ef4444",
-    bg: "rgba(239,68,68,0.08)",
-    border: "rgba(239,68,68,0.25)",
-    placeholder: "Shots you want, transitions, concepts, inspo reels...",
+    accent: "#1a1a1a",
+    tag: "🎬 moving image",
+    placeholder: "shots you want... transitions... concepts... reels to recreate...",
+    rotate: -1,
   },
   {
     id: "design",
     label: "Design",
-    emoji: "✦",
-    color: "#8b5cf6",
-    bg: "rgba(139,92,246,0.08)",
-    border: "rgba(139,92,246,0.25)",
-    placeholder: "Colours, layouts, fonts, vibes, reference pieces...",
+    accent: "#1a1a1a",
+    tag: "✦ visual",
+    placeholder: "colours... layouts... type... textures... references...",
+    rotate: 0.8,
   },
   {
     id: "socials",
     label: "Socials",
-    emoji: "⚡",
-    color: "#0ea5e9",
-    bg: "rgba(14,165,233,0.08)",
-    border: "rgba(14,165,233,0.25)",
-    placeholder: "Post ideas, trends to jump on, captions, hooks...",
+    accent: "#1a1a1a",
+    tag: "⚡ content",
+    placeholder: "hooks... trends... captions... post ideas...",
+    rotate: -0.5,
   },
 ];
 
-function ImageDropZone({ images, onAdd, color }) {
-  const [over, setOver] = useState(false);
+const ROTATIONS = [-3, 1.5, -1, 2.5, -2, 1, -1.5, 3, -0.5, 2];
+
+function PolaroidCard({ idea, onDelete, index }) {
+  const rot = ROTATIONS[index % ROTATIONS.length];
+  return (
+    <div className="bd-polaroid" style={{ transform: `rotate(${rot}deg)` }}>
+      {idea.image && (
+        <div className="bd-polaroid-img-wrap">
+          <img src={idea.image} alt="" className="bd-polaroid-img" />
+        </div>
+      )}
+      {idea.note && (
+        <div className={`bd-polaroid-note ${idea.image ? "" : "note-only"}`}>
+          {idea.note}
+        </div>
+      )}
+      <button className="bd-polaroid-delete" onClick={() => onDelete(idea.id)}>✕</button>
+    </div>
+  );
+}
+
+function Section({ section, index }) {
+  const [ideas, setIdeas] = useState([]);
+  const [note, setNote] = useState("");
   const inputRef = useRef();
 
   const addFiles = (files) => {
     const imgs = Array.from(files)
       .filter((f) => f.type.startsWith("image/"))
-      .map((f) => ({ id: Date.now() + Math.random(), name: f.name, url: URL.createObjectURL(f) }));
-    onAdd(imgs);
-  };
-
-  return (
-    <div
-      className={`bd-drop-zone ${over ? "bd-drop-active" : ""}`}
-      style={{ borderColor: over ? color : undefined }}
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}
-      onClick={() => inputRef.current.click()}
-    >
-      <input ref={inputRef} type="file" accept="image/*" multiple hidden
-        onChange={(e) => addFiles(e.target.files)} />
-      <div className="bd-drop-inner">
-        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5">
-          <path d="M4 16l4-4 4 4 4-6 4 6" strokeLinecap="round" strokeLinejoin="round"/>
-          <rect x="3" y="3" width="18" height="18" rx="3"/>
-        </svg>
-        <span>{over ? "Drop it" : "Drop images or click to browse"}</span>
-      </div>
-    </div>
-  );
-}
-
-function IdeaCard({ idea, color, onDelete }) {
-  return (
-    <div className="bd-idea-card">
-      {idea.image && <img src={idea.image} alt={idea.note} className="bd-idea-img" />}
-      {idea.note && <p className="bd-idea-note">{idea.note}</p>}
-      <button className="bd-idea-delete" onClick={() => onDelete(idea.id)}>✕</button>
-    </div>
-  );
-}
-
-function Section({ section }) {
-  const [ideas, setIdeas] = useState([]);
-  const [note, setNote] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
-
-  const addImages = (imgs) => {
-    const newIdeas = imgs.map((img) => ({ id: img.id, image: img.url, note: "" }));
-    setIdeas((prev) => [...prev, ...newIdeas]);
+      .map((f) => ({ id: Date.now() + Math.random(), image: URL.createObjectURL(f), note: "" }));
+    setIdeas((prev) => [...prev, ...imgs]);
   };
 
   const addNote = () => {
     if (!note.trim()) return;
     setIdeas((prev) => [...prev, { id: Date.now(), image: null, note: note.trim() }]);
     setNote("");
+    inputRef.current?.focus();
   };
 
   const deleteIdea = (id) => setIdeas((prev) => prev.filter((i) => i.id !== id));
 
   return (
-    <div className="bd-section" style={{ "--sec-color": section.color, "--sec-bg": section.bg, "--sec-border": section.border }}>
-      <div className="bd-section-header" onClick={() => setCollapsed(!collapsed)}>
-        <div className="bd-section-title">
-          <span className="bd-section-emoji">{section.emoji}</span>
-          <span>{section.label}</span>
-          <span className="section-count" style={{ background: section.bg, color: section.color }}>{ideas.length}</span>
-        </div>
-        <span className="bd-collapse-arrow">{collapsed ? "▼" : "▲"}</span>
+    <div className={`bd-art-section bd-section-${index}`}>
+      {/* Section label — handwritten style */}
+      <div className="bd-art-label">
+        <span className="bd-art-underline">{section.label}</span>
+        <span className="bd-art-tag">{section.tag}</span>
+        {ideas.length > 0 && <span className="bd-art-count">({ideas.length})</span>}
       </div>
 
-      {!collapsed && (
-        <div className="bd-section-body">
-          {/* Image drop */}
-          <ImageDropZone images={[]} onAdd={addImages} color={section.color} />
+      {/* Input area */}
+      <div className="bd-art-input-area">
+        <textarea
+          ref={inputRef}
+          className="bd-art-textarea"
+          placeholder={section.placeholder}
+          value={note}
+          rows={2}
+          onChange={(e) => setNote(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addNote(); } }}
+        />
+        <div className="bd-art-actions">
+          <label className="bd-art-upload">
+            <input type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
+            + image
+          </label>
+          <button className="bd-art-add" onClick={addNote} disabled={!note.trim()}>
+            add note →
+          </button>
+        </div>
+      </div>
 
-          {/* Note input */}
-          <div className="bd-note-row">
-            <textarea
-              className="bd-note-input"
-              placeholder={section.placeholder}
-              value={note}
-              rows={2}
-              onChange={(e) => setNote(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addNote(); } }}
-            />
-            <button
-              className="bd-note-add"
-              style={{ background: section.color }}
-              onClick={addNote}
-              disabled={!note.trim()}
-            >
-              Add
-            </button>
-          </div>
+      {/* Drop zone */}
+      <DropZone onAdd={addFiles} />
 
-          {/* Ideas grid */}
-          {ideas.length > 0 && (
-            <div className="bd-ideas-grid">
-              {ideas.map((idea) => (
-                <IdeaCard key={idea.id} idea={idea} color={section.color} onDelete={deleteIdea} />
-              ))}
-            </div>
-          )}
+      {/* Scattered polaroids */}
+      {ideas.length > 0 && (
+        <div className="bd-polaroid-scatter">
+          {ideas.map((idea, i) => (
+            <PolaroidCard key={idea.id} idea={idea} onDelete={deleteIdea} index={i} />
+          ))}
+        </div>
+      )}
 
-          {ideas.length === 0 && (
-            <div className="bd-empty">
-              <span style={{ fontSize: 28, opacity: 0.4 }}>{section.emoji}</span>
-              <p>Nothing here yet — drop images or jot a note above</p>
-            </div>
-          )}
+      {ideas.length === 0 && (
+        <div className="bd-art-empty">
+          <span>— nothing here yet —</span>
         </div>
       )}
     </div>
   );
 }
 
+function DropZone({ onAdd }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`bd-art-drop ${over ? "bd-art-drop-over" : ""}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault(); setOver(false);
+        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
+        onAdd(files);
+      }}
+    >
+      {over ? "drop it." : "drag images here"}
+    </div>
+  );
+}
+
 export default function BacklogView() {
   return (
-    <div className="brain-dump-page">
-      <div className="view-header">
-        <div>
-          <h1>Brain Dump</h1>
-          <p className="view-subtitle">Dump your ideas, inspo, and references — no filter needed</p>
-        </div>
+    <div className="bd-art-page">
+      <div className="bd-art-header">
+        <h1 className="bd-art-title">Brain Dump</h1>
+        <p className="bd-art-subtitle">no filter. just ideas.</p>
       </div>
-      <div className="bd-sections">
-        {SECTIONS.map((s) => <Section key={s.id} section={s} />)}
+      <div className="bd-art-grid">
+        {SECTIONS.map((s, i) => <Section key={s.id} section={s} index={i} />)}
       </div>
     </div>
   );

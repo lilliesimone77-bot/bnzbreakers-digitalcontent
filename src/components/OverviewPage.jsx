@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ContentModal from "./ContentModal";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const TYPE_COLORS = {
   "Blog Post": "#6366f1", "Social Media": "#ec4899", "Video": "#ef4444",
@@ -94,7 +94,7 @@ export default function OverviewPage({ content, setContent, socialPosts }) {
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7; // Mon=0 … Sun=6
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const monthLabel = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
