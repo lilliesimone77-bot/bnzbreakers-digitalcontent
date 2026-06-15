@@ -477,11 +477,74 @@ function AwaitingApprovalBoard({ socialPosts, updatePlatformPosts }) {
   );
 }
 
+/* ─── Calendar post action modal ─── */
+function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft, onDelete }) {
+  const Icon = PLATFORM_ICONS[platform];
+  const color = PLATFORM_COLORS[platform];
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
+    : "";
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="cal-action-modal" onClick={(e) => e.stopPropagation()}>
+        {/* Post summary header */}
+        <div className="cal-action-head">
+          <div className="cal-action-platform" style={{ color }}>
+            <Icon size={14} />
+            <span>{PLATFORM_LABELS[platform]}</span>
+            <span className="cal-action-type" style={{ background: `${color}15`, color }}>{post.type}</span>
+          </div>
+          <button className="modal-close" style={{ fontSize: 12 }} onClick={onClose}>✕</button>
+        </div>
+
+        <div className="cal-action-title">{post.title || "Untitled"}</div>
+        {post.caption && <div className="cal-action-caption">{post.caption}</div>}
+        {dateLabel && (
+          <div className="cal-action-date">
+            <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5">
+              <rect x="1" y="2" width="14" height="13" rx="2"/>
+              <path d="M1 6h14M5 1v2M11 1v2"/>
+            </svg>
+            {dateLabel}{post.scheduledTime && ` · ${post.scheduledTime}`}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="cal-action-btns">
+          <button className="cal-action-btn" onClick={onPreview}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+              <circle cx="10" cy="10" r="2.5"/>
+            </svg>
+            Preview post
+          </button>
+          <button className="cal-action-btn" onClick={onMoveToDraft}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 10h14M9 4l-6 6 6 6"/>
+            </svg>
+            Move back to drafts
+          </button>
+          <button className="cal-action-btn cal-action-btn-danger" onClick={onDelete}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 5h14M7 5V3h6v2M6 5l.7 12h6.6L14 5"/>
+            </svg>
+            Delete post
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function OverviewPage({ content, setContent, socialPosts, updatePlatformPosts }) {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [editing, setEditing] = useState(null);
   const [dayDetail, setDayDetail] = useState(null);
+  const [calPostAction, setCalPostAction] = useState(null); // { post, platform }
+  const [calPreview, setCalPreview] = useState(null); // { post, platform }
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -582,7 +645,12 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
                     const Icon = PLATFORM_ICONS[platform];
                     const color = PLATFORM_COLORS[platform];
                     return (
-                      <div key={`${platform}-${post.id}`} className="cell-social-chip" style={{ borderLeft: `3px solid ${color}`, color }}>
+                      <div
+                        key={`${platform}-${post.id}`}
+                        className="cell-social-chip"
+                        style={{ borderLeft: `3px solid ${color}`, color, cursor: "pointer" }}
+                        onClick={(e) => { e.stopPropagation(); setCalPostAction({ post, platform }); }}
+                      >
                         <span className="cell-social-icon"><Icon /></span>
                         <span className="cell-social-title">{post.title || "Untitled"}</span>
                       </div>
@@ -607,6 +675,33 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
           socialPostsOnDay={dayDetail.socialPostsOnDay}
           onClose={() => setDayDetail(null)}
           onCreatePost={handleCreatePost}
+        />
+      )}
+      {calPostAction && (
+        <CalPostActionModal
+          post={calPostAction.post}
+          platform={calPostAction.platform}
+          onClose={() => setCalPostAction(null)}
+          onPreview={() => { setCalPostAction(null); setCalPreview(calPostAction); }}
+          onMoveToDraft={() => {
+            updatePlatformPosts(calPostAction.platform, (prev) =>
+              prev.map((p) => p.id === calPostAction.post.id ? { ...p, status: "draft", scheduledDate: "", scheduledTime: "" } : p)
+            );
+            setCalPostAction(null);
+          }}
+          onDelete={() => {
+            updatePlatformPosts(calPostAction.platform, (prev) =>
+              prev.filter((p) => p.id !== calPostAction.post.id)
+            );
+            setCalPostAction(null);
+          }}
+        />
+      )}
+      {calPreview && (
+        <FeedMockupModal
+          post={calPreview.post}
+          platform={calPreview.platform}
+          onClose={() => setCalPreview(null)}
         />
       )}
     </div>
