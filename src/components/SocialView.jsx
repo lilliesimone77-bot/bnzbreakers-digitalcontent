@@ -330,8 +330,60 @@ function ScheduleModal({ post, config, onConfirm, onClose }) {
   );
 }
 
+/* ─── Calendar post action modal (shared) ─── */
+function CalPostActionModal({ post, config, onClose, onPreview, onMoveToDraft, onDelete }) {
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
+    : "";
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="cal-action-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="cal-action-head">
+          <div className="cal-action-platform" style={{ color: config.color }}>
+            <span className="cal-action-type" style={{ background: `${config.color}15`, color: config.color }}>{post.type}</span>
+            {config.label}
+          </div>
+          <button className="modal-close" style={{ fontSize: 12 }} onClick={onClose}>✕</button>
+        </div>
+        <div className="cal-action-title">{post.title || "Untitled"}</div>
+        {post.caption && <div className="cal-action-caption">{post.caption}</div>}
+        {dateLabel && (
+          <div className="cal-action-date">
+            <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5">
+              <rect x="1" y="2" width="14" height="13" rx="2"/><path d="M1 6h14M5 1v2M11 1v2"/>
+            </svg>
+            {dateLabel}{post.scheduledTime && ` · ${post.scheduledTime}`}
+          </div>
+        )}
+        <div className="cal-action-btns">
+          <button className="cal-action-btn" onClick={onPreview}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/>
+            </svg>
+            Preview post
+          </button>
+          <button className="cal-action-btn" onClick={onMoveToDraft}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 10h14M9 4l-6 6 6 6"/>
+            </svg>
+            Move back to drafts
+          </button>
+          <button className="cal-action-btn cal-action-btn-danger" onClick={onDelete}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 5h14M7 5V3h6v2M6 5l.7 12h6.6L14 5"/>
+            </svg>
+            Delete post
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Platform calendar ─── */
-function PlatformCalendar({ posts, config, platform, onCreatePost, onPreviewPost }) {
+function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost }) {
   const today = new Date();
   const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [createDate, setCreateDate] = useState(null);
@@ -371,7 +423,7 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onPreviewPost
                 {dp.map((p) => (
                   <div key={p.id} className="sv-cal-chip sv-cal-chip-clickable"
                     style={{ background: `${config.color}18`, color: config.color }}
-                    onClick={(e) => { e.stopPropagation(); onPreviewPost(p); }}>
+                    onClick={(e) => { e.stopPropagation(); onActionPost(p); }}>
                     {p.title || "Untitled"}
                   </div>
                 ))}
@@ -447,10 +499,11 @@ function CalCreateModal({ dateStr, config, platform, onClose, onSave }) {
 export default function SocialView({ platform, posts, setPosts }) {
   const config = PLATFORM_CONFIG[platform];
   const PlatformIcon = PLATFORM_ICONS[platform];
-  const [preview, setPreview]       = useState(null);
-  const [approving, setApproving]   = useState(null);
+  const [preview, setPreview]         = useState(null);
+  const [calAction, setCalAction]     = useState(null); // post clicked on calendar
+  const [approving, setApproving]     = useState(null);
   const [showNewForm, setShowNewForm] = useState(false);
-  const [ideas, setIdeas]           = useState("");
+  const [ideas, setIdeas]             = useState("");
 
   const drafts    = posts.filter((p) => p.status === "draft" || p.status === "awaiting_approval");
   const scheduled = posts.filter((p) => p.status === "scheduled").sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""));
@@ -458,6 +511,8 @@ export default function SocialView({ platform, posts, setPosts }) {
   const saveNew = (post) => { setPosts((p) => [...p, post]); setShowNewForm(false); };
   const updatePost = (id, field, value) => setPosts((p) => p.map((x) => x.id === id ? { ...x, [field]: value } : x));
   const deletePost = (id) => setPosts((p) => p.filter((x) => x.id !== id));
+
+  const moveToDraft = (id) => setPosts((p) => p.map((x) => x.id === id ? { ...x, status: "draft", scheduledDate: "", scheduledTime: "" } : x));
 
   const confirmApprove = (id, date, time) => {
     setPosts((p) => p.map((x) => x.id === id ? { ...x, status: "scheduled", scheduledDate: date, scheduledTime: time } : x));
@@ -534,7 +589,7 @@ export default function SocialView({ platform, posts, setPosts }) {
           </div>
           <PlatformCalendar posts={posts} config={config} platform={platform}
             onCreatePost={(p) => setPosts((prev) => [...prev, p])}
-            onPreviewPost={setPreview} />
+            onActionPost={setCalAction} />
         </section>
 
         <section className="social-section">
@@ -554,8 +609,18 @@ export default function SocialView({ platform, posts, setPosts }) {
         </section>
       </div>
 
-      {preview  && <FeedMockup post={preview}   platform={platform} config={config} onClose={() => setPreview(null)} />}
+      {preview && <FeedMockup post={preview} platform={platform} config={config} onClose={() => setPreview(null)} />}
       {approving && <ScheduleModal post={approving} config={config} onConfirm={confirmApprove} onClose={() => setApproving(null)} />}
+      {calAction && (
+        <CalPostActionModal
+          post={calAction}
+          config={config}
+          onClose={() => setCalAction(null)}
+          onPreview={() => { setPreview(calAction); setCalAction(null); }}
+          onMoveToDraft={() => { moveToDraft(calAction.id); setCalAction(null); }}
+          onDelete={() => { deletePost(calAction.id); setCalAction(null); }}
+        />
+      )}
     </div>
   );
 }
