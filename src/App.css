@@ -1540,3 +1540,20 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .player-card-top .player-avatar {
   position: absolute; top: 16px; left: 16px;
 }
+
+/* ─── Post type selector ─── */
+.post-type-selector {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.post-type-label {
+  font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap;
+}
+.post-type-btns { display: flex; gap: 6px; }
+.post-type-btn {
+  padding: 5px 14px; border-radius: 20px;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s;
+}
+.post-type-btn:hover { border-color: #6366f1; color: #6366f1; }
+.post-type-btn.active { background: #6366f1; border-color: #6366f1; color: #fff; }

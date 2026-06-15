@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const PRIORITIES = ["High", "Medium", "Low"];
 const CATEGORIES = ["Post", "Shoot", "Plan"];
+const POST_TYPES = ["Static", "Video", "Carousel"];
 
 const PRIORITY_COLORS = {
   High:   { bg: "rgba(239,68,68,0.1)",   text: "#dc2626" },
@@ -9,16 +10,32 @@ const PRIORITY_COLORS = {
   Low:    { bg: "rgba(34,197,94,0.1)",   text: "#15803d" },
 };
 
+const POST_TYPE_COLORS = {
+  Static:   { bg: "rgba(99,102,241,0.1)",  text: "#6366f1" },
+  Video:    { bg: "rgba(236,72,153,0.1)",  text: "#db2777" },
+  Carousel: { bg: "rgba(14,165,233,0.1)",  text: "#0284c7" },
+};
+
 const initialTasks = [
-  { id: 1, text: "Schedule Instagram posts for next week", priority: "High",   category: "Post",  done: false, dueDate: "2026-06-18", notes: "Use the content calendar" },
-  { id: 2, text: "Film behind-the-scenes practice footage", priority: "Medium", category: "Shoot", done: false, dueDate: "2026-06-20", notes: "" },
-  { id: 3, text: "Draft TikTok captions for game day series", priority: "High",   category: "Post",  done: false, dueDate: "2026-06-17", notes: "Keep it punchy and on-brand" },
-  { id: 4, text: "Review and approve last week's content", priority: "Medium", category: "Plan",  done: true,  dueDate: "2026-06-14", notes: "" },
-  { id: 5, text: "Update player bios on LinkedIn", priority: "Low",    category: "Post",  done: false, dueDate: "2026-06-25", notes: "" },
-  { id: 6, text: "Plan content around upcoming home game", priority: "High",   category: "Plan",  done: false, dueDate: "2026-06-19", notes: "Spark Arena vs Adelaide 36ers" },
+  { id: 1, text: "Schedule Instagram posts for next week", priority: "High",   category: "Post",  postType: "Static",   done: false, dueDate: "2026-06-18", notes: "Use the content calendar" },
+  { id: 2, text: "Film behind-the-scenes practice footage", priority: "Medium", category: "Shoot", postType: "",         done: false, dueDate: "2026-06-20", notes: "" },
+  { id: 3, text: "Draft TikTok captions for game day series", priority: "High", category: "Post",  postType: "Video",    done: false, dueDate: "2026-06-17", notes: "Keep it punchy and on-brand" },
+  { id: 4, text: "Review and approve last week's content",  priority: "Medium", category: "Plan",  postType: "",         done: true,  dueDate: "2026-06-14", notes: "" },
+  { id: 5, text: "Update player bios on LinkedIn",          priority: "Low",    category: "Post",  postType: "Carousel", done: false, dueDate: "2026-06-25", notes: "" },
+  { id: 6, text: "Plan content around upcoming home game",  priority: "High",   category: "Plan",  postType: "",         done: false, dueDate: "2026-06-19", notes: "Spark Arena vs Adelaide 36ers" },
 ];
 
-let nextId = 7;
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem("breakers-todo-tasks");
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return initialTasks;
+}
+
+function getNextId(tasks) {
+  return tasks.length ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
+}
 
 function PriorityBadge({ priority }) {
   const c = PRIORITY_COLORS[priority];
@@ -26,6 +43,36 @@ function PriorityBadge({ priority }) {
     <span className="todo-priority-badge" style={{ background: c.bg, color: c.text }}>
       {priority}
     </span>
+  );
+}
+
+function PostTypeBadge({ postType }) {
+  if (!postType) return null;
+  const c = POST_TYPE_COLORS[postType] || { bg: "var(--surface2)", text: "var(--text-muted)" };
+  return (
+    <span className="todo-priority-badge" style={{ background: c.bg, color: c.text }}>
+      {postType}
+    </span>
+  );
+}
+
+function PostTypeSelector({ value, onChange }) {
+  return (
+    <div className="post-type-selector">
+      <span className="post-type-label">Post type</span>
+      <div className="post-type-btns">
+        {POST_TYPES.map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={`post-type-btn ${value === t ? "active" : ""}`}
+            onClick={() => onChange(value === t ? "" : t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -60,6 +107,7 @@ function TaskRow({ task, onToggle, onDelete, onUpdate }) {
           <div className="todo-chips">
             <PriorityBadge priority={task.priority} />
             <span className="todo-category-badge">{task.category}</span>
+            {task.category === "Post" && <PostTypeBadge postType={task.postType} />}
             {task.dueDate && (
               <span className={`todo-due ${isOverdue ? "todo-due-overdue" : ""}`}>
                 {isOverdue ? "⚠ " : ""}Due {new Date(task.dueDate + "T00:00:00").toLocaleDateString("en-NZ", { day: "numeric", month: "short" })}
@@ -96,7 +144,7 @@ function TaskRow({ task, onToggle, onDelete, onUpdate }) {
                 <select className="todo-edit-select" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value })}>
                   {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
                 </select>
-                <select className="todo-edit-select" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
+                <select className="todo-edit-select" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value, postType: "" })}>
                   {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
                 <input
@@ -106,6 +154,9 @@ function TaskRow({ task, onToggle, onDelete, onUpdate }) {
                   onChange={(e) => setDraft({ ...draft, dueDate: e.target.value })}
                 />
               </div>
+              {draft.category === "Post" && (
+                <PostTypeSelector value={draft.postType} onChange={(v) => setDraft({ ...draft, postType: v })} />
+              )}
               <textarea
                 className="todo-edit-notes"
                 value={draft.notes}
@@ -128,11 +179,15 @@ function TaskRow({ task, onToggle, onDelete, onUpdate }) {
 }
 
 export default function TodoView() {
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState(loadTasks);
   const [filter, setFilter] = useState("All");
   const [catFilter, setCatFilter] = useState("All");
   const [showAdd, setShowAdd] = useState(false);
-  const [newTask, setNewTask] = useState({ text: "", priority: "Medium", category: "Content", dueDate: "", notes: "" });
+  const [newTask, setNewTask] = useState({ text: "", priority: "Medium", category: "Post", postType: "", dueDate: "", notes: "" });
+
+  useEffect(() => {
+    localStorage.setItem("breakers-todo-tasks", JSON.stringify(tasks));
+  }, [tasks]);
 
   const toggle = (id) => setTasks((t) => t.map((x) => x.id === id ? { ...x, done: !x.done } : x));
   const deleteTask = (id) => setTasks((t) => t.filter((x) => x.id !== id));
@@ -140,8 +195,11 @@ export default function TodoView() {
 
   const addTask = () => {
     if (!newTask.text.trim()) return;
-    setTasks((t) => [...t, { ...newTask, id: nextId++, done: false }]);
-    setNewTask({ text: "", priority: "Medium", category: "Content", dueDate: "", notes: "" });
+    setTasks((t) => {
+      const next = [...t, { ...newTask, id: getNextId(t), done: false }];
+      return next;
+    });
+    setNewTask({ text: "", priority: "Medium", category: "Post", postType: "", dueDate: "", notes: "" });
     setShowAdd(false);
   };
 
@@ -169,7 +227,6 @@ export default function TodoView() {
         </button>
       </div>
 
-      {/* Progress bar */}
       <div className="todo-progress-wrap">
         <div className="todo-progress-bar">
           <div className="todo-progress-fill" style={{ width: `${pct}%` }} />
@@ -177,7 +234,6 @@ export default function TodoView() {
         <span className="todo-progress-label">{doneCount} of {tasks.length} tasks complete — {pct}%</span>
       </div>
 
-      {/* Add task form */}
       {showAdd && (
         <div className="todo-add-form">
           <input
@@ -192,7 +248,7 @@ export default function TodoView() {
             <select className="todo-edit-select" value={newTask.priority} onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}>
               {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
             </select>
-            <select className="todo-edit-select" value={newTask.category} onChange={(e) => setNewTask({ ...newTask, category: e.target.value })}>
+            <select className="todo-edit-select" value={newTask.category} onChange={(e) => setNewTask({ ...newTask, category: e.target.value, postType: "" })}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
             <input
@@ -202,6 +258,9 @@ export default function TodoView() {
               onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
             />
           </div>
+          {newTask.category === "Post" && (
+            <PostTypeSelector value={newTask.postType} onChange={(v) => setNewTask({ ...newTask, postType: v })} />
+          )}
           <textarea
             className="todo-edit-notes"
             value={newTask.notes}
@@ -216,7 +275,6 @@ export default function TodoView() {
         </div>
       )}
 
-      {/* Filters */}
       <div className="todo-filters">
         <div className="todo-filter-group">
           {["All", "Active", "Done"].map((f) => (
@@ -234,7 +292,6 @@ export default function TodoView() {
         </div>
       </div>
 
-      {/* Task list */}
       <div className="todo-list">
         {filtered.length === 0 && (
           <div className="todo-empty">No tasks here — you're all good 🎉</div>
