@@ -1264,3 +1264,129 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   margin: 0; padding-top: 10px;
   border-top: 1px solid var(--border);
 }
+
+/* ─── Schedule Calendar ─── */
+.sched-cal-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sched-cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sched-cal-month-label {
+  font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.3px;
+}
+
+.sched-cal-nav-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; width: 32px; height: 32px;
+  font-size: 18px; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.sched-cal-nav-btn:hover:not(:disabled) { background: var(--border); }
+.sched-cal-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.sched-cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+}
+
+.sched-cal-day-header {
+  text-align: center; font-size: 11px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.sched-cal-cell {
+  height: 90px; padding: 8px 10px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top; overflow: hidden;
+  position: relative;
+}
+.sched-cal-cell:nth-child(7n) { border-right: none; }
+
+.sched-cal-empty { background: rgba(0,0,0,0.02); }
+.sched-cal-past { opacity: 0.45; }
+
+.sched-cal-today .sched-cal-num {
+  background: var(--accent); color: #fff;
+  border-radius: 50%; width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+.sched-cal-has-game { cursor: pointer; }
+.sched-cal-has-game:hover { background: rgba(56,189,248,0.05); }
+.sched-cal-selected { background: rgba(56,189,248,0.08) !important; outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.sched-cal-num {
+  font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 5px; font-weight: 500;
+  width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+}
+
+.sched-cal-game-chip {
+  display: flex; align-items: center; gap: 4px;
+  border-radius: 6px; padding: 4px 7px; font-size: 11px; font-weight: 600;
+  width: fit-content; max-width: 100%;
+}
+.chip-home { background: rgba(2,132,199,0.12); color: #0284c7; }
+.chip-away { background: rgba(245,158,11,0.12); color: #b45309; }
+
+.chip-ha {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.3px;
+  background: currentColor; color: #fff;
+  border-radius: 3px; padding: 1px 4px; opacity: 0.85;
+  flex-shrink: 0;
+}
+.chip-home .chip-ha { background: #0284c7; color: #fff; }
+.chip-away .chip-ha { background: #b45309; color: #fff; }
+
+.chip-opp {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 70px;
+}
+
+.sched-cal-detail {
+  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+  background: var(--surface2);
+  animation: fadeSlide 0.15s ease;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sched-detail-inner {
+  display: flex; align-items: center; gap: 16px;
+}
+
+.sched-detail-logo {
+  height: 44px; width: 44px; object-fit: contain; flex-shrink: 0;
+}
+
+.sched-detail-matchup {
+  font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 5px;
+}
+.sched-detail-vs { color: var(--text-muted); font-weight: 400; margin: 0 6px; }
+
+.sched-detail-meta {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 13px; color: var(--text-muted);
+}
+
+.sched-cal-legend {
+  display: flex; gap: 8px; margin-left: auto;
+}
+.legend-chip {
+  font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+}

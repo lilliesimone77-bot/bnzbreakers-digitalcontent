@@ -1,5 +1,5 @@
+import { useState } from "react";
 import teamBanner from "../assets/team-banner.jpg";
-
 
 const VENUE_MAPS = {
   "Spark Arena":                   "https://maps.google.com/?q=Spark+Arena,+Mahuhu+Crescent,+Auckland",
@@ -68,24 +68,151 @@ function parseDate(str) {
   return new Date(str.replace(/^[A-Za-z]+, /, ""));
 }
 
+const MONTHS = [
+  { year: 2026, month: 8,  label: "September 2026" },
+  { year: 2026, month: 9,  label: "October 2026"   },
+  { year: 2026, month: 10, label: "November 2026"  },
+  { year: 2026, month: 11, label: "December 2026"  },
+  { year: 2027, month: 0,  label: "January 2027"   },
+  { year: 2027, month: 1,  label: "February 2027"  },
+];
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function buildGameMap() {
+  const map = {};
+  schedule.forEach((g) => {
+    const d = parseDate(g.date);
+    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    map[key] = g;
+  });
+  return map;
+}
+
+const GAME_MAP = buildGameMap();
+
+function GameCalendar() {
+  const [monthIdx, setMonthIdx] = useState(() => {
+    const now = new Date();
+    const idx = MONTHS.findIndex(
+      (m) => m.year === now.getFullYear() && m.month === now.getMonth()
+    );
+    return idx >= 0 ? idx : 0;
+  });
+  const [selected, setSelected] = useState(null);
+
+  const { year, month, label } = MONTHS[monthIdx];
+  const today = new Date();
+
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // Mon=0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+  const getGame = (day) => day ? GAME_MAP[`${year}-${month}-${day}`] : null;
+
+  const isToday = (day) =>
+    day &&
+    today.getFullYear() === year &&
+    today.getMonth() === month &&
+    today.getDate() === day;
+
+  const selectedGame = selected ? GAME_MAP[`${year}-${month}-${selected}`] : null;
+
+  return (
+    <div className="sched-cal-wrap">
+      <div className="sched-cal-nav">
+        <button
+          className="sched-cal-nav-btn"
+          onClick={() => { setMonthIdx((i) => Math.max(0, i - 1)); setSelected(null); }}
+          disabled={monthIdx === 0}
+        >‹</button>
+        <span className="sched-cal-month-label">{label}</span>
+        <button
+          className="sched-cal-nav-btn"
+          onClick={() => { setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1)); setSelected(null); }}
+          disabled={monthIdx === MONTHS.length - 1}
+        >›</button>
+      </div>
+
+      <div className="sched-cal-grid">
+        {DAYS.map((d) => (
+          <div key={d} className="sched-cal-day-header">{d}</div>
+        ))}
+        {cells.map((day, i) => {
+          const game = getGame(day);
+          const past = day && new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          return (
+            <div
+              key={i}
+              className={[
+                "sched-cal-cell",
+                !day ? "sched-cal-empty" : "",
+                game ? "sched-cal-has-game" : "",
+                isToday(day) ? "sched-cal-today" : "",
+                selected === day ? "sched-cal-selected" : "",
+                past && !game ? "sched-cal-past" : "",
+              ].filter(Boolean).join(" ")}
+              onClick={() => game && setSelected(selected === day ? null : day)}
+            >
+              {day && (
+                <>
+                  <span className="sched-cal-num">{day}</span>
+                  {game && (
+                    <div className={`sched-cal-game-chip ${game.home ? "chip-home" : "chip-away"}`}>
+                      <span className="chip-ha">{game.home ? "H" : "A"}</span>
+                      <span className="chip-opp">{game.opponent.split(" ").pop()}</span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {selectedGame && (
+        <div className="sched-cal-detail">
+          <div className="sched-detail-inner">
+            {TEAM_LOGOS[selectedGame.opponent] && (
+              <img src={TEAM_LOGOS[selectedGame.opponent]} alt={selectedGame.opponent} className="sched-detail-logo" />
+            )}
+            <div className="sched-detail-info">
+              <div className="sched-detail-matchup">
+                NZ Breakers <span className="sched-detail-vs">vs</span> {selectedGame.opponent}
+              </div>
+              <div className="sched-detail-meta">
+                <span>{selectedGame.date}</span>
+                <span className="meta-dot">·</span>
+                <span>{selectedGame.time} NZT</span>
+                <span className="meta-dot">·</span>
+                {VENUE_MAPS[selectedGame.venue] ? (
+                  <a href={VENUE_MAPS[selectedGame.venue]} target="_blank" rel="noopener noreferrer" className="venue-link">
+                    {selectedGame.venue}
+                  </a>
+                ) : <span>{selectedGame.venue}</span>}
+                <span className="meta-dot">·</span>
+                <span className={`game-badge ${selectedGame.home ? "home-badge" : "away-badge"}`}>
+                  {selectedGame.home ? "Home" : "Away"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const upcoming = schedule
-    .map((g) => ({ ...g, dateObj: parseDate(g.date) }))
-    .filter((g) => g.dateObj >= today)
-    .sort((a, b) => a.dateObj - b.dateObj);
-
-  const past = schedule
-    .map((g) => ({ ...g, dateObj: parseDate(g.date) }))
-    .filter((g) => g.dateObj < today)
-    .sort((a, b) => b.dateObj - a.dateObj);
-
+  const games = schedule.map((g) => ({ ...g, dateObj: parseDate(g.date) }));
+  const upcoming = games.filter((g) => g.dateObj >= today).sort((a, b) => a.dateObj - b.dateObj);
+  const past = games.filter((g) => g.dateObj < today);
   const nextGame = upcoming[0];
-
-  const homeCount = upcoming.filter((g) => g.home).length;
-  const awayCount = upcoming.filter((g) => !g.home).length;
 
   return (
     <div className="home-page">
@@ -96,10 +223,11 @@ export default function HomePage() {
           <div className="home-banner-sub">NBL27 Season</div>
         </div>
       </div>
+
       <div className="view-header">
         <div>
-          <h1>Home</h1>
-          <p className="view-subtitle">NBL27 Season Schedule</p>
+          <h1>NBL 2027 Schedule</h1>
+          <p className="view-subtitle">BNZ Breakers full season calendar</p>
         </div>
       </div>
 
@@ -110,11 +238,11 @@ export default function HomePage() {
           <div className="home-stat-label">Games Remaining</div>
         </div>
         <div className="home-stat-card">
-          <div className="home-stat-num">{homeCount}</div>
+          <div className="home-stat-num">{upcoming.filter((g) => g.home).length}</div>
           <div className="home-stat-label">Home Games Left</div>
         </div>
         <div className="home-stat-card">
-          <div className="home-stat-num">{awayCount}</div>
+          <div className="home-stat-num">{upcoming.filter((g) => !g.home).length}</div>
           <div className="home-stat-label">Away Games Left</div>
         </div>
         <div className="home-stat-card">
@@ -123,7 +251,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Next game highlight */}
+      {/* Next game */}
       {nextGame && (
         <div className="next-game-card">
           <div className="next-game-label">Next Game</div>
@@ -145,6 +273,19 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* Calendar view */}
+      <div className="schedule-section">
+        <div className="section-heading">
+          <span className="section-dot" style={{ background: "#38bdf8" }} />
+          Season Calendar
+          <div className="sched-cal-legend">
+            <span className="legend-chip chip-home">H Home</span>
+            <span className="legend-chip chip-away">A Away</span>
+          </div>
+        </div>
+        <GameCalendar />
+      </div>
 
       {/* Upcoming games table */}
       <div className="schedule-section">
