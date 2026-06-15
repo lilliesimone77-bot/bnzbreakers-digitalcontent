@@ -538,6 +538,79 @@ function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft,
   );
 }
 
+function StatsRow({ socialPosts }) {
+  const allPosts = ["instagram","tiktok","facebook","linkedin"].flatMap(p => socialPosts?.[p] || []);
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  weekStart.setHours(0,0,0,0);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+
+  const scheduledThisWeek = allPosts.filter(p => {
+    if (p.status !== "scheduled" || !p.scheduledDate) return false;
+    const d = new Date(p.scheduledDate + "T12:00");
+    return d >= weekStart && d <= weekEnd;
+  }).length;
+  const contentReady = allPosts.filter(p => p.status === "awaiting_approval").length;
+  const awaitingApproval = allPosts.filter(p => p.status === "awaiting_approval").length;
+  const postedThisWeek = allPosts.filter(p => {
+    if (p.status !== "posted" || !p.scheduledDate) return false;
+    const d = new Date(p.scheduledDate + "T12:00");
+    return d >= weekStart && d <= weekEnd;
+  }).length;
+
+  const stats = [
+    {
+      value: scheduledThisWeek,
+      label: "SCHEDULED\nTHIS WEEK",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
+          <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+          <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" strokeLinecap="round" strokeWidth="2.2"/>
+        </svg>
+      ),
+    },
+    {
+      value: contentReady,
+      label: "CONTENT\nREADY",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      ),
+    },
+    {
+      value: awaitingApproval,
+      label: "AWAITING\nAPPROVAL",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/>
+        </svg>
+      ),
+    },
+    {
+      value: postedThisWeek,
+      label: "POSTED\nTHIS WEEK",
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <div className="cop-stats-row">
+      {stats.map((s, i) => (
+        <div key={i} className="cop-stat-card">
+          <div className="cop-stat-icon">{s.icon}</div>
+          <div className="cop-stat-value">{s.value}</div>
+          <div className="cop-stat-label">{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function OverviewPage({ content, setContent, socialPosts, updatePlatformPosts }) {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -592,6 +665,7 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
 
   return (
     <div className="overview-page">
+      <StatsRow socialPosts={socialPosts} />
       {/* ── Calendar section ── */}
       <div className="overview-calendar-section">
         <div className="overview-cal-header">
