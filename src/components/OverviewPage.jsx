@@ -771,20 +771,22 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
 
   return (
     <div className="overview-page">
-      {/* ── Banner ── */}
-      <div className="cop-banner">
-        <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
-        <div className="cop-banner-overlay">
-          <div className="cop-banner-text">
-            <div className="cop-banner-title">CONTENT OPERATIONS</div>
-            <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
+      {/* ── Banner + Stats ── */}
+      <div className="cop-top-row">
+        <div className="cop-banner">
+          <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
+          <div className="cop-banner-overlay">
+            <div className="cop-banner-text">
+              <div className="cop-banner-title">CONTENT OPERATIONS</div>
+              <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
+            </div>
           </div>
         </div>
+        <StatsRow socialPosts={socialPosts} />
       </div>
 
       <div className="cop-mid-row">
         <NextPostCard socialPosts={socialPosts} />
-        <ContentHeatMap socialPosts={socialPosts} />
       </div>
 
       {/* ── Calendar section ── */}
@@ -812,8 +814,6 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             </div>
           </div>
         </div>
-        <StatsRow socialPosts={socialPosts} />
-
         <div className="calendar-grid overview-cal-grid">
           {DAYS.map((d) => <div key={d} className="calendar-day-header">{d}</div>)}
           {cells.map((day, i) => {
