@@ -24,6 +24,17 @@ const IdeationIcon = () => (
   </svg>
 );
 
+const TodoIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <rect x="3" y="5" width="3" height="3" rx="1" stroke="currentColor" strokeWidth="2"/>
+    <path d="M9 6.5h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <rect x="3" y="11" width="3" height="3" rx="1" stroke="currentColor" strokeWidth="2"/>
+    <path d="M9 12.5h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <rect x="3" y="17" width="3" height="3" rx="1" stroke="currentColor" strokeWidth="2"/>
+    <path d="M9 18.5h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
 const InsightsIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
     <path d="M3 17l4-5 4 3 4-6 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -95,8 +106,9 @@ export default function Sidebar({ view, setView }) {
       </div>
 
       <nav className="sidebar-nav">
-        {navBtn("home",   "Home",             HomeIcon)}
-        {navBtn("kanban", "Content Overview", BasketballIcon)}
+        {navBtn("home",    "Home",             HomeIcon)}
+        {navBtn("players", "Players",          PlayersIcon)}
+        {navBtn("kanban",  "Content Overview", BasketballIcon)}
 
         <div className="nav-section-label">Social Channels</div>
         {navBtn("instagram", "Instagram", InstagramIcon, "#E1306C")}
@@ -106,8 +118,8 @@ export default function Sidebar({ view, setView }) {
 
         <div className="nav-section-label">Processes</div>
         {navBtn("ideation", "Ideation", IdeationIcon)}
+        {navBtn("todo",     "To Do",    TodoIcon)}
         {navBtn("insights", "Insights", InsightsIcon)}
-        {navBtn("players",  "Players",  PlayersIcon)}
       </nav>
 
       <div className="sidebar-footer">

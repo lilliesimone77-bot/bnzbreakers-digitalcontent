@@ -5,6 +5,7 @@ import OverviewPage from "./components/OverviewPage";
 import BacklogView from "./components/BacklogView";
 import InsightsView from "./components/InsightsView";
 import PlayersView from "./components/PlayersView";
+import TodoView from "./components/TodoView";
 import TeamView from "./components/TeamView";
 import SocialView from "./components/SocialView";
 import { initialContent, initialSocialPosts } from "./data/initialData";
@@ -27,6 +28,7 @@ export default function App() {
         {view === "ideation" && <BacklogView />}
         {view === "insights" && <InsightsView />}
         {view === "players" && <PlayersView />}
+        {view === "todo" && <TodoView />}
         {view === "team" && <TeamView content={content} />}
         {["instagram", "tiktok", "facebook", "linkedin"].includes(view) && (
           <SocialView
