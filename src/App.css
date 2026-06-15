@@ -877,148 +877,109 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .platform-post-badge { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 99px; }
 .platform-post-badge.draft { background: rgba(245,158,11,0.12); color: #d97706; }
 
-/* ─── Brain Dump Artsy Redesign ─── */
-.bd-art-page {
+/* ─── Brain Dump Canvas ─── */
+.bd-canvas {
+  position: relative;
+  width: 100%;
   min-height: 100vh;
-  background: #f5f2ec;
-  padding: 40px 40px 80px;
+  background: #ffffff;
+  overflow: auto;
+  cursor: crosshair;
+}
+.bd-canvas-dragging { cursor: grabbing; user-select: none; }
+
+.bd-canvas-watermark {
+  position: fixed;
+  top: 50%;
+  left: calc(50% + 115px); /* offset for sidebar */
+  transform: translate(-50%, -50%);
   font-family: "Caveat", cursive;
+  font-size: 110px;
+  font-weight: 700;
+  color: #000;
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  letter-spacing: -2px;
 }
 
-.bd-art-header { margin-bottom: 48px; }
-.bd-art-title {
-  font-family: "Caveat", cursive;
-  font-size: 52px; font-weight: 700;
-  color: #1a1a1a; line-height: 1;
-  letter-spacing: -1px;
-}
-.bd-art-subtitle {
-  font-family: "Caveat", cursive;
-  font-size: 20px; color: #888; margin-top: 4px;
-}
-
-.bd-art-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-  align-items: start;
-}
-
-.bd-art-section {
-  padding: 28px 24px;
-  border-right: 1.5px dashed #ccc;
-  min-height: 500px;
-  position: relative;
-}
-.bd-art-section:last-child { border-right: none; }
-
-.bd-art-label {
-  display: flex; align-items: baseline; gap: 10px;
-  margin-bottom: 20px; flex-wrap: wrap;
-}
-.bd-art-underline {
-  font-family: "Caveat", cursive;
-  font-size: 28px; font-weight: 700;
-  color: #1a1a1a;
-  border-bottom: 2.5px solid #1a1a1a;
-  padding-bottom: 2px;
-}
-.bd-art-tag {
-  font-family: "Caveat", cursive;
-  font-size: 15px; color: #999;
-}
-.bd-art-count {
-  font-family: "Caveat", cursive;
-  font-size: 15px; color: #bbb;
-}
-
-/* Input area */
-.bd-art-input-area { margin-bottom: 12px; }
-.bd-art-textarea {
-  width: 100%; background: transparent;
-  border: none; border-bottom: 1.5px dashed #aaa;
-  font-family: "Caveat", cursive; font-size: 18px;
-  color: #333; resize: none; outline: none; padding: 4px 0;
-  line-height: 1.5;
-}
-.bd-art-textarea::placeholder { color: #bbb; }
-
-.bd-art-actions {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-top: 8px;
-}
-.bd-art-upload {
-  font-family: "Caveat", cursive; font-size: 16px;
-  color: #999; cursor: pointer; border-bottom: 1px dashed #ccc;
-  padding-bottom: 1px;
-}
-.bd-art-upload:hover { color: #555; }
-.bd-art-add {
-  font-family: "Caveat", cursive; font-size: 16px;
-  background: none; border: none; color: #555;
-  cursor: pointer; border-bottom: 1.5px solid #555;
-  padding-bottom: 1px;
-}
-.bd-art-add:disabled { color: #ccc; border-color: #ccc; cursor: not-allowed; }
-
-/* Drop zone */
-.bd-art-drop {
-  border: 1.5px dashed #ccc; border-radius: 6px;
-  padding: 12px; text-align: center;
-  font-family: "Caveat", cursive; font-size: 16px; color: #bbb;
-  cursor: pointer; margin-bottom: 20px;
-  transition: all 0.2s;
-}
-.bd-art-drop-over { border-color: #888; color: #555; background: rgba(0,0,0,0.02); }
-
-/* Polaroid scatter */
-.bd-polaroid-scatter {
-  display: flex; flex-wrap: wrap; gap: 16px;
-  padding: 8px 0;
-}
-
-.bd-polaroid {
-  position: relative;
-  background: #fff;
-  padding: 8px 8px 28px;
-  box-shadow: 2px 3px 12px rgba(0,0,0,0.12);
-  width: calc(50% - 8px);
+/* Canvas items */
+.bd-node {
+  position: absolute;
   cursor: default;
-  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 1;
 }
-.bd-polaroid:hover {
-  box-shadow: 4px 6px 20px rgba(0,0,0,0.18);
-  z-index: 2;
+.bd-node:hover { z-index: 10; }
+.bd-node:hover .bd-node-delete { opacity: 1; }
+.bd-node:hover .bd-node-handle { opacity: 1; }
+.bd-dragging { z-index: 100; opacity: 0.85; }
+
+.bd-node-handle {
+  position: absolute;
+  top: -10px; left: 0; right: 0;
+  height: 10px;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.bd-node-handle::after {
+  content: "⠿";
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  color: #aaa;
+  line-height: 1;
 }
 
-.bd-polaroid-img-wrap { width: 100%; aspect-ratio: 1; overflow: hidden; background: #eee; }
-.bd-polaroid-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.bd-polaroid-note {
-  font-family: "Caveat", cursive;
-  font-size: 15px; color: #333; line-height: 1.4;
-  padding: 6px 4px 0; text-align: center;
-}
-.bd-polaroid-note.note-only {
-  font-size: 17px; padding: 12px 8px;
-  text-align: left; min-height: 60px;
-}
-
-.bd-polaroid-delete {
-  position: absolute; top: 4px; right: 4px;
-  background: rgba(0,0,0,0.5); color: #fff;
+.bd-node-delete {
+  position: absolute;
+  top: -8px; right: -8px;
+  width: 18px; height: 18px;
+  background: #ef4444; color: #fff;
   border: none; border-radius: 50%;
-  width: 18px; height: 18px; font-size: 9px;
-  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
   opacity: 0; transition: opacity 0.15s;
+  z-index: 20;
+  line-height: 1;
 }
-.bd-polaroid:hover .bd-polaroid-delete { opacity: 1; }
 
-.bd-art-empty {
+/* Text node */
+.bd-text-node { min-width: 80px; }
+.bd-text-area {
+  background: transparent;
+  border: none;
+  outline: none;
   font-family: "Caveat", cursive;
-  font-size: 16px; color: #ccc;
-  text-align: center; padding: 32px 0;
-  letter-spacing: 1px;
+  font-size: 22px;
+  color: #1a1a1a;
+  resize: none;
+  cursor: text;
+  min-width: 120px;
+  min-height: 30px;
+  line-height: 1.4;
+  padding: 2px 4px;
+  overflow: hidden;
+  display: block;
+}
+.bd-text-area::placeholder { color: #ccc; }
+.bd-text-area:focus { outline: none; border-bottom: 1px dashed #ddd; }
+
+/* Media nodes */
+.bd-media-node { cursor: grab; }
+.bd-media-node:active { cursor: grabbing; }
+.bd-media-img {
+  max-width: 280px; max-height: 280px;
+  display: block; border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  pointer-events: none;
+}
+.bd-media-video {
+  max-width: 320px;
+  display: block; border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
 }
 
 /* ─── Calendar day click ─── */

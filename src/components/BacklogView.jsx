@@ -1,154 +1,139 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
-const SECTIONS = [
-  {
-    id: "videography",
-    label: "Videography",
-    accent: "#1a1a1a",
-    tag: "🎬 moving image",
-    placeholder: "shots you want... transitions... concepts... reels to recreate...",
-    rotate: -1,
-  },
-  {
-    id: "design",
-    label: "Design",
-    accent: "#1a1a1a",
-    tag: "✦ visual",
-    placeholder: "colours... layouts... type... textures... references...",
-    rotate: 0.8,
-  },
-  {
-    id: "socials",
-    label: "Socials",
-    accent: "#1a1a1a",
-    tag: "⚡ content",
-    placeholder: "hooks... trends... captions... post ideas...",
-    rotate: -0.5,
-  },
-];
+function TextNode({ item, onDragStart, onDelete, onUpdate, isDragging }) {
+  const taRef = useRef();
 
-const ROTATIONS = [-3, 1.5, -1, 2.5, -2, 1, -1.5, 3, -0.5, 2];
+  useEffect(() => {
+    if (taRef.current && item.content === "") {
+      taRef.current.focus();
+    }
+  }, []);
 
-function PolaroidCard({ idea, onDelete, index }) {
-  const rot = ROTATIONS[index % ROTATIONS.length];
-  return (
-    <div className="bd-polaroid" style={{ transform: `rotate(${rot}deg)` }}>
-      {idea.image && (
-        <div className="bd-polaroid-img-wrap">
-          <img src={idea.image} alt="" className="bd-polaroid-img" />
-        </div>
-      )}
-      {idea.note && (
-        <div className={`bd-polaroid-note ${idea.image ? "" : "note-only"}`}>
-          {idea.note}
-        </div>
-      )}
-      <button className="bd-polaroid-delete" onClick={() => onDelete(idea.id)}>✕</button>
-    </div>
-  );
-}
-
-function Section({ section, index }) {
-  const [ideas, setIdeas] = useState([]);
-  const [note, setNote] = useState("");
-  const inputRef = useRef();
-
-  const addFiles = (files) => {
-    const imgs = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .map((f) => ({ id: Date.now() + Math.random(), image: URL.createObjectURL(f), note: "" }));
-    setIdeas((prev) => [...prev, ...imgs]);
+  const autoResize = () => {
+    const ta = taRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = ta.scrollHeight + "px";
+    ta.style.width = "auto";
+    ta.style.width = Math.max(ta.scrollWidth, 120) + "px";
   };
 
-  const addNote = () => {
-    if (!note.trim()) return;
-    setIdeas((prev) => [...prev, { id: Date.now(), image: null, note: note.trim() }]);
-    setNote("");
-    inputRef.current?.focus();
-  };
-
-  const deleteIdea = (id) => setIdeas((prev) => prev.filter((i) => i.id !== id));
-
-  return (
-    <div className={`bd-art-section bd-section-${index}`}>
-      {/* Section label — handwritten style */}
-      <div className="bd-art-label">
-        <span className="bd-art-underline">{section.label}</span>
-        <span className="bd-art-tag">{section.tag}</span>
-        {ideas.length > 0 && <span className="bd-art-count">({ideas.length})</span>}
-      </div>
-
-      {/* Input area */}
-      <div className="bd-art-input-area">
-        <textarea
-          ref={inputRef}
-          className="bd-art-textarea"
-          placeholder={section.placeholder}
-          value={note}
-          rows={2}
-          onChange={(e) => setNote(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addNote(); } }}
-        />
-        <div className="bd-art-actions">
-          <label className="bd-art-upload">
-            <input type="file" accept="image/*" multiple hidden onChange={(e) => addFiles(e.target.files)} />
-            + image
-          </label>
-          <button className="bd-art-add" onClick={addNote} disabled={!note.trim()}>
-            add note →
-          </button>
-        </div>
-      </div>
-
-      {/* Drop zone */}
-      <DropZone onAdd={addFiles} />
-
-      {/* Scattered polaroids */}
-      {ideas.length > 0 && (
-        <div className="bd-polaroid-scatter">
-          {ideas.map((idea, i) => (
-            <PolaroidCard key={idea.id} idea={idea} onDelete={deleteIdea} index={i} />
-          ))}
-        </div>
-      )}
-
-      {ideas.length === 0 && (
-        <div className="bd-art-empty">
-          <span>— nothing here yet —</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DropZone({ onAdd }) {
-  const [over, setOver] = useState(false);
   return (
     <div
-      className={`bd-art-drop ${over ? "bd-art-drop-over" : ""}`}
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault(); setOver(false);
-        const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
-        onAdd(files);
-      }}
+      className={`bd-node bd-text-node ${isDragging ? "bd-dragging" : ""}`}
+      style={{ left: item.x, top: item.y }}
     >
-      {over ? "drop it." : "drag images here"}
+      <div className="bd-node-handle" onMouseDown={(e) => { e.stopPropagation(); onDragStart(e, item.id); }} />
+      <textarea
+        ref={taRef}
+        className="bd-text-area"
+        value={item.content}
+        placeholder="type here…"
+        onChange={(e) => { onUpdate(item.id, "content", e.target.value); autoResize(); }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        rows={1}
+      />
+      <button className="bd-node-delete" onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>✕</button>
+    </div>
+  );
+}
+
+function ImageNode({ item, onDragStart, onDelete, isDragging }) {
+  return (
+    <div
+      className={`bd-node bd-media-node ${isDragging ? "bd-dragging" : ""}`}
+      style={{ left: item.x, top: item.y }}
+      onMouseDown={(e) => onDragStart(e, item.id)}
+    >
+      <img src={item.src} alt="" className="bd-media-img" draggable={false} />
+      <button className="bd-node-delete" onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>✕</button>
+    </div>
+  );
+}
+
+function VideoNode({ item, onDragStart, onDelete, isDragging }) {
+  return (
+    <div
+      className={`bd-node bd-media-node ${isDragging ? "bd-dragging" : ""}`}
+      style={{ left: item.x, top: item.y }}
+      onMouseDown={(e) => onDragStart(e, item.id)}
+    >
+      <video src={item.src} className="bd-media-video" controls onClick={(e) => e.stopPropagation()} />
+      <button className="bd-node-delete" onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}>✕</button>
     </div>
   );
 }
 
 export default function BacklogView() {
+  const [items, setItems] = useState([]);
+  const [drag, setDrag] = useState(null);
+  const canvasRef = useRef();
+
+  const handleCanvasClick = useCallback((e) => {
+    if (e.target !== canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left + canvasRef.current.scrollLeft;
+    const y = e.clientY - rect.top + canvasRef.current.scrollTop;
+    setItems((prev) => [...prev, { id: Date.now(), type: "text", x, y, content: "" }]);
+  }, []);
+
+  const handleDrop = useCallback((e) => {
+    e.preventDefault();
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left + canvasRef.current.scrollLeft;
+    const y = e.clientY - rect.top + canvasRef.current.scrollTop;
+    Array.from(e.dataTransfer.files).forEach((file) => {
+      const src = URL.createObjectURL(file);
+      const type = file.type.startsWith("video/") ? "video" : "image";
+      setItems((prev) => [...prev, { id: Date.now() + Math.random(), type, x, y, src }]);
+    });
+  }, []);
+
+  const startDrag = useCallback((e, id) => {
+    e.preventDefault();
+    const item = items.find((i) => i.id === id);
+    setDrag({ id, startX: e.clientX, startY: e.clientY, origX: item.x, origY: item.y });
+  }, [items]);
+
+  const onMouseMove = useCallback((e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    setItems((prev) => prev.map((i) => i.id === drag.id ? { ...i, x: drag.origX + dx, y: drag.origY + dy } : i));
+  }, [drag]);
+
+  const onMouseUp = useCallback(() => setDrag(null), []);
+
+  const deleteItem = useCallback((id) => setItems((prev) => prev.filter((i) => i.id !== id)), []);
+  const updateItem = useCallback((id, key, val) => setItems((prev) => prev.map((i) => i.id === id ? { ...i, [key]: val } : i)), []);
+
   return (
-    <div className="bd-art-page">
-      <div className="bd-art-header">
-        <h1 className="bd-art-title">Brain Dump</h1>
-        <p className="bd-art-subtitle">no filter. just ideas.</p>
-      </div>
-      <div className="bd-art-grid">
-        {SECTIONS.map((s, i) => <Section key={s.id} section={s} index={i} />)}
-      </div>
+    <div
+      ref={canvasRef}
+      className={`bd-canvas ${drag ? "bd-canvas-dragging" : ""}`}
+      onClick={handleCanvasClick}
+      onMouseMove={onMouseMove}
+      onMouseUp={onMouseUp}
+      onMouseLeave={onMouseUp}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={handleDrop}
+    >
+      <div className="bd-canvas-watermark">Brain Dump</div>
+
+      {items.map((item) => {
+        const dragging = drag?.id === item.id;
+        if (item.type === "text") return (
+          <TextNode key={item.id} item={item} onDragStart={startDrag} onDelete={deleteItem} onUpdate={updateItem} isDragging={dragging} />
+        );
+        if (item.type === "image") return (
+          <ImageNode key={item.id} item={item} onDragStart={startDrag} onDelete={deleteItem} isDragging={dragging} />
+        );
+        if (item.type === "video") return (
+          <VideoNode key={item.id} item={item} onDragStart={startDrag} onDelete={deleteItem} isDragging={dragging} />
+        );
+        return null;
+      })}
     </div>
   );
 }

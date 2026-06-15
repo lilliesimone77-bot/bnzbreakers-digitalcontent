@@ -1,16 +1,5 @@
 import teamBanner from "../assets/team-banner.jpg";
 
-const TEAM_WEBSITES = {
-  "Illawarra Hawks":              "https://www.illawarrahawks.com.au",
-  "Brisbane Bullets":             "https://www.brisbanebullets.com.au",
-  "Perth Wildcats":               "https://www.perthwildcats.com.au",
-  "Cairns Taipans":               "https://www.cairnstaipans.com.au",
-  "Adelaide 36ers":               "https://www.36ers.com.au",
-  "Sydney Kings":                 "https://www.sydneykings.com.au",
-  "Tasmania Jackjumpers":         "https://www.jackjumpers.com.au",
-  "Melbourne United":             "https://www.melbourneunited.com.au",
-  "South East Melbourne Phoenix": "https://www.semphoenix.com.au",
-};
 
 const VENUE_MAPS = {
   "Spark Arena":                   "https://maps.google.com/?q=Spark+Arena,+Mahuhu+Crescent,+Auckland",
@@ -189,11 +178,7 @@ export default function HomePage() {
                       {TEAM_LOGOS[game.opponent] && (
                         <img src={TEAM_LOGOS[game.opponent]} alt={game.opponent} className="team-logo" />
                       )}
-                      {TEAM_WEBSITES[game.opponent] ? (
-                        <a href={TEAM_WEBSITES[game.opponent]} target="_blank" rel="noopener noreferrer" className="team-link">
-                          {game.opponent}
-                        </a>
-                      ) : game.opponent}
+                      {game.opponent}
                     </div>
                   </td>
                   <td className="venue-cell">
