@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import ContentModal from "./ContentModal";
+import bnzLogo from "../assets/bnz-breakers-logo.png";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -233,6 +234,249 @@ function DayModal({ dateStr, socialPostsOnDay, onClose, onCreatePost }) {
   );
 }
 
+/* ─── Feed mockup (same style as SocialView) ─── */
+const HeartIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </svg>
+);
+const CommentIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+);
+const SendIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5">
+    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </svg>
+);
+const BookmarkIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5">
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+  </svg>
+);
+
+const PLATFORM_HANDLES = { instagram: "breakersnz", tiktok: "breakersnz", facebook: "BNZ Breakers", linkedin: "BNZ Breakers" };
+
+function FeedMockupModal({ post, platform, onClose }) {
+  const config = { color: PLATFORM_COLORS[platform], bg: `${PLATFORM_COLORS[platform]}15`, handle: PLATFORM_HANDLES[platform] };
+  const Icon = PLATFORM_ICONS[platform];
+  const isInsta = platform === "instagram" || platform === "tiktok";
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
+    : new Date().getDate() + " " + months[new Date().getMonth()];
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="mockup-outer" onClick={(e) => e.stopPropagation()}>
+        <div className="mockup-topbar">
+          <span style={{ display:"flex", alignItems:"center", gap:7, fontWeight:700, fontSize:14, color: config.color }}>
+            <Icon size={16} /> {PLATFORM_LABELS[platform]} Preview
+          </span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="mockup-phone-bg">
+          <div className="mockup-card">
+            <div className="mockup-head">
+              <div className="mockup-avatar-wrap">
+                <img src={bnzLogo} alt="BNZ Breakers" className="mockup-avatar-img" />
+              </div>
+              <div className="mockup-head-info">
+                <div className="mockup-handle-row">
+                  <span className="mockup-handle">{config.handle}</span>
+                  {isInsta && (
+                    <svg viewBox="0 0 22 22" width="13" height="13" style={{ marginLeft:3 }}>
+                      <circle cx="11" cy="11" r="11" fill="#0095f6"/>
+                      <path d="M7 11l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                    </svg>
+                  )}
+                </div>
+                {post.scheduledDate && <span className="mockup-subline">{dateLabel}</span>}
+              </div>
+              <div className="mockup-dots">•••</div>
+            </div>
+            <div className="mockup-img-wrap">
+              {post.images && post.images.length > 0 ? (
+                <>
+                  <img src={post.images[0].url} alt="Post" className="mockup-post-img" />
+                  {post.type === "Carousel" && post.images.length > 1 && (
+                    <div className="mockup-carousel-pill">1/{post.images.length}</div>
+                  )}
+                </>
+              ) : (
+                <div className="mockup-img-empty">
+                  <svg viewBox="0 0 24 24" fill="none" width="36" height="36" stroke="#ccc" strokeWidth="1.2">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#ccc"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span>No media added</span>
+                </div>
+              )}
+            </div>
+            {isInsta && (
+              <div className="mockup-actions-row">
+                <div className="mockup-actions-left"><HeartIcon /><CommentIcon /><SendIcon /></div>
+                <BookmarkIcon />
+              </div>
+            )}
+            {!isInsta && (
+              <div className="mockup-fb-bar">
+                <span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span>
+              </div>
+            )}
+            <div className="mockup-caption-area">
+              {isInsta && <div className="mockup-likes">Liked by <strong>bnz_fan</strong> and others</div>}
+              <div className="mockup-caption-text">
+                <strong>{config.handle}</strong>{" "}
+                {post.caption || <span style={{ color:"#aaa", fontStyle:"italic", fontWeight:400 }}>No caption yet</span>}
+              </div>
+              {isInsta && <div className="mockup-date-label">{dateLabel}</div>}
+            </div>
+          </div>
+        </div>
+        <div className="mockup-post-title-bar">
+          <strong>{post.title || "Untitled"}</strong>
+          <span className="mockup-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Awaiting Approval board ─── */
+function AwaitingApprovalBoard({ socialPosts, updatePlatformPosts }) {
+  const [preview, setPreview] = useState(null); // { post, platform }
+  const [scheduling, setScheduling] = useState(null); // { post, platform }
+  const [schedDate, setSchedDate] = useState("");
+  const [schedTime, setSchedTime] = useState("09:00");
+
+  // collect all drafts + awaiting_approval from every platform
+  const allDrafts = [];
+  for (const platform of ["instagram", "tiktok", "facebook", "linkedin"]) {
+    (socialPosts?.[platform] || [])
+      .filter((p) => p.status === "draft" || p.status === "awaiting_approval")
+      .forEach((post) => allDrafts.push({ post, platform }));
+  }
+
+  const markAwaiting = (platform, id) =>
+    updatePlatformPosts(platform, (prev) =>
+      prev.map((p) => p.id === id ? { ...p, status: p.status === "awaiting_approval" ? "draft" : "awaiting_approval" } : p)
+    );
+
+  const approve = () => {
+    if (!schedDate || !scheduling) return;
+    const { platform, post } = scheduling;
+    updatePlatformPosts(platform, (prev) =>
+      prev.map((p) => p.id === post.id ? { ...p, status: "scheduled", scheduledDate: schedDate, scheduledTime: schedTime } : p)
+    );
+    setScheduling(null);
+    setSchedDate("");
+  };
+
+  return (
+    <div className="overview-kanban-section">
+      <div className="overview-kanban-header">
+        <span className="overview-kanban-title">Awaiting Approval</span>
+        <span className="section-count" style={{ fontSize:12 }}>{allDrafts.length} post{allDrafts.length !== 1 ? "s" : ""}</span>
+      </div>
+
+      {allDrafts.length === 0 ? (
+        <div className="approval-empty">
+          <svg viewBox="0 0 24 24" fill="none" width="32" height="32" stroke="currentColor" strokeWidth="1.2" opacity="0.25">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+          <p>No drafts waiting — all clear!</p>
+        </div>
+      ) : (
+        <div className="approval-grid">
+          {allDrafts.map(({ post, platform }) => {
+            const Icon = PLATFORM_ICONS[platform];
+            const color = PLATFORM_COLORS[platform];
+            const isAwaiting = post.status === "awaiting_approval";
+            return (
+              <div key={`${platform}-${post.id}`} className={`approval-card ${isAwaiting ? "approval-card-pending" : ""}`}>
+                <div className="approval-card-top">
+                  <div className="approval-platform-row">
+                    <span style={{ color, display:"flex", alignItems:"center" }}><Icon size={13} /></span>
+                    <span className="approval-platform-label" style={{ color }}>{PLATFORM_LABELS[platform]}</span>
+                    <span className="approval-type-pill" style={{ background:`${color}15`, color }}>{post.type}</span>
+                  </div>
+                  {isAwaiting && <span className="approval-pending-badge">Pending</span>}
+                </div>
+
+                <div className="approval-title">{post.title || "Untitled"}</div>
+                {post.caption && <div className="approval-caption">{post.caption}</div>}
+
+                {post.images && post.images.length > 0 && (
+                  <div className="approval-thumb-wrap">
+                    <img src={post.images[0].url} alt="" className="approval-thumb" />
+                    {post.images.length > 1 && <span className="approval-thumb-count">+{post.images.length - 1}</span>}
+                  </div>
+                )}
+
+                <div className="approval-actions">
+                  <button className="sv-icon-btn" title="Preview" onClick={() => setPreview({ post, platform })}>
+                    <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
+                      <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+                      <circle cx="10" cy="10" r="2.5"/>
+                    </svg>
+                    Preview
+                  </button>
+                  <button
+                    className={`sv-action-btn ${isAwaiting ? "sv-action-amber" : ""}`}
+                    onClick={() => markAwaiting(platform, post.id)}
+                  >
+                    {isAwaiting ? "✓ Pending" : "Send for Approval"}
+                  </button>
+                  {isAwaiting && (
+                    <button className="sv-action-btn sv-action-green" onClick={() => { setScheduling({ post, platform }); setSchedDate(""); }}>
+                      Approve →
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Preview mockup */}
+      {preview && (
+        <FeedMockupModal post={preview.post} platform={preview.platform} onClose={() => setPreview(null)} />
+      )}
+
+      {/* Schedule/approve modal */}
+      {scheduling && (
+        <div className="modal-overlay" onClick={() => setScheduling(null)}>
+          <div className="modal" style={{ width:360 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Approve & Schedule</h2>
+              <button className="modal-close" onClick={() => setScheduling(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p style={{ fontSize:13, color:"var(--text-muted)", marginBottom:12 }}>
+                "{scheduling.post.title}" will move to the {PLATFORM_LABELS[scheduling.platform]} calendar.
+              </p>
+              <label className="field-label">Date</label>
+              <input className="field-input" type="date" value={schedDate} onChange={(e) => setSchedDate(e.target.value)} />
+              <label className="field-label" style={{ marginTop:12 }}>Time</label>
+              <input className="field-input" type="time" value={schedTime} onChange={(e) => setSchedTime(e.target.value)} />
+            </div>
+            <div className="modal-footer">
+              <div/>
+              <div className="modal-footer-right">
+                <button className="btn btn-ghost" onClick={() => setScheduling(null)}>Cancel</button>
+                <button className="btn btn-primary" disabled={!schedDate} onClick={approve}>Confirm & Schedule</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function OverviewPage({ content, setContent, socialPosts, updatePlatformPosts }) {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -351,55 +595,8 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
         </div>
       </div>
 
-      {/* ── Platform columns ── */}
-      <div className="overview-kanban-section">
-        <div className="overview-kanban-header">
-          <span className="overview-kanban-title">Content Board</span>
-        </div>
-        <div className="kanban-columns overview-kanban-columns">
-          {["instagram", "tiktok", "facebook", "linkedin"].map((platform) => {
-            const Icon = PLATFORM_ICONS[platform];
-            const color = PLATFORM_COLORS[platform];
-            const label = PLATFORM_LABELS[platform];
-            const posts = (socialPosts?.[platform] || []);
-            const drafts = posts.filter((p) => p.status === "draft");
-            const scheduled = posts.filter((p) => p.status === "scheduled");
-            const awaiting = posts.filter((p) => p.status === "awaiting_approval");
-            const posted = posts.filter((p) => p.status === "posted");
-            return (
-              <div key={platform} className="kanban-column platform-column">
-                <div className="column-header">
-                  <div className="column-title" style={{ color }}>
-                    <Icon size={16} />
-                    <span style={{ color: "var(--text)" }}>{label}</span>
-                  </div>
-                  <span className="column-count">{posts.length}</span>
-                </div>
-                <div className="column-cards">
-                  {posts.length === 0 && <div className="column-empty">No posts yet</div>}
-                  {[...drafts, ...awaiting, ...scheduled, ...posted].map((post) => {
-                    const statusInfo = STATUSES.find((s) => s.value === post.status) || STATUSES[0];
-                    return (
-                      <div key={post.id} className="platform-post-card">
-                        <div className="platform-post-status" style={{ background: statusInfo.color }} />
-                        <div className="platform-post-body">
-                          <div className="platform-post-title">{post.title || "Untitled"}</div>
-                          <div className="platform-post-meta">
-                            <span className="platform-post-type" style={{ color, background: `${color}15` }}>{post.type}</span>
-                            <span className="platform-post-badge" style={{ color: statusInfo.color, background: `${statusInfo.color}15` }}>
-                              {statusInfo.label}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* ── Awaiting Approval board ── */}
+      <AwaitingApprovalBoard socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />
 
       {editing && (
         <ContentModal item={editing} onClose={() => setEditing(null)} onSave={saveContent} onDelete={delContent} />

@@ -1912,3 +1912,62 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .mockup-type-pill {
   font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
 }
+
+/* ─── Awaiting Approval board ─── */
+.approval-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 48px; color: var(--text-muted); font-size: 13px;
+  border: 1.5px dashed var(--border); border-radius: var(--radius); margin: 0 28px 28px;
+}
+
+.approval-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px; padding: 0 28px 28px;
+}
+
+.approval-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: box-shadow 0.15s;
+}
+.approval-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.approval-card-pending { border-color: #f59e0b55; background: rgba(245,158,11,0.03); }
+
+.approval-card-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.approval-platform-row { display: flex; align-items: center; gap: 5px; }
+.approval-platform-label { font-size: 11px; font-weight: 700; }
+.approval-type-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.approval-pending-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  background: rgba(245,158,11,0.12); color: #b45309; white-space: nowrap;
+}
+
+.approval-title {
+  font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3;
+}
+.approval-caption {
+  font-size: 12px; color: var(--text-muted); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.approval-thumb-wrap {
+  position: relative; width: 100%; height: 120px; border-radius: 8px; overflow: hidden;
+}
+.approval-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.approval-thumb-count {
+  position: absolute; bottom: 6px; right: 6px;
+  background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px;
+}
+
+.approval-actions {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 2px;
+  border-top: 1px solid var(--border);
+}
+.approval-actions .sv-icon-btn {
+  display: flex; align-items: center; gap: 5px;
+  width: auto; padding: 0 10px; font-size: 11px; font-weight: 600;
+}
