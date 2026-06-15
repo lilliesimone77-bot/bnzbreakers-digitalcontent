@@ -1,5 +1,11 @@
 import { useState, useRef } from "react";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
+import igLogo from "../assets/instagram-logo.png";
+import ttLogo from "../assets/tiktok-logo.png";
+import fbLogo from "../assets/facebook-logo.png";
+import liLogo from "../assets/linkedin-logo.png";
+
+const PLATFORM_LOGOS = { instagram: igLogo, tiktok: ttLogo, facebook: fbLogo, linkedin: liLogo };
 
 /* ─── Platform icons (minimal) ─── */
 const InstagramIcon = ({ size = 22 }) => (
@@ -543,8 +549,8 @@ export default function SocialView({ platform, posts, setPosts }) {
       {/* Page header */}
       <div className="view-header" style={{ paddingBottom: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div className="social-platform-icon" style={{ background: config.bg, color: config.color, border: `1.5px solid ${config.color}30` }}>
-            <PlatformIcon size={22} />
+          <div className="social-platform-icon">
+            <img src={PLATFORM_LOGOS[platform]} alt={config.label} width="40" height="40" style={{ borderRadius: 10, display: "block" }} />
           </div>
           <div>
             <h1>{config.label}</h1>
