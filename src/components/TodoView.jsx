@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const PRIORITIES = ["High", "Medium", "Low"];
-const CATEGORIES = ["Content", "Social", "Admin", "Creative", "Meetings", "Other"];
+const CATEGORIES = ["Post", "Shoot", "Plan"];
 
 const PRIORITY_COLORS = {
   High:   { bg: "rgba(239,68,68,0.1)",   text: "#dc2626" },
@@ -10,12 +10,12 @@ const PRIORITY_COLORS = {
 };
 
 const initialTasks = [
-  { id: 1, text: "Schedule Instagram posts for next week", priority: "High",   category: "Social",   done: false, dueDate: "2026-06-18", notes: "Use the content calendar" },
-  { id: 2, text: "Film behind-the-scenes practice footage", priority: "Medium", category: "Content",  done: false, dueDate: "2026-06-20", notes: "" },
-  { id: 3, text: "Draft TikTok captions for game day series", priority: "High",   category: "Creative", done: false, dueDate: "2026-06-17", notes: "Keep it punchy and on-brand" },
-  { id: 4, text: "Review and approve last week's content", priority: "Medium", category: "Admin",    done: true,  dueDate: "2026-06-14", notes: "" },
-  { id: 5, text: "Update player bios on LinkedIn", priority: "Low",    category: "Social",   done: false, dueDate: "2026-06-25", notes: "" },
-  { id: 6, text: "Plan content around upcoming home game", priority: "High",   category: "Content",  done: false, dueDate: "2026-06-19", notes: "Spark Arena vs Adelaide 36ers" },
+  { id: 1, text: "Schedule Instagram posts for next week", priority: "High",   category: "Post",  done: false, dueDate: "2026-06-18", notes: "Use the content calendar" },
+  { id: 2, text: "Film behind-the-scenes practice footage", priority: "Medium", category: "Shoot", done: false, dueDate: "2026-06-20", notes: "" },
+  { id: 3, text: "Draft TikTok captions for game day series", priority: "High",   category: "Post",  done: false, dueDate: "2026-06-17", notes: "Keep it punchy and on-brand" },
+  { id: 4, text: "Review and approve last week's content", priority: "Medium", category: "Plan",  done: true,  dueDate: "2026-06-14", notes: "" },
+  { id: 5, text: "Update player bios on LinkedIn", priority: "Low",    category: "Post",  done: false, dueDate: "2026-06-25", notes: "" },
+  { id: 6, text: "Plan content around upcoming home game", priority: "High",   category: "Plan",  done: false, dueDate: "2026-06-19", notes: "Spark Arena vs Adelaide 36ers" },
 ];
 
 let nextId = 7;
