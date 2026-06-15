@@ -84,20 +84,20 @@ export const initialContent = [
 
 export const initialSocialPosts = {
   instagram: [
-    { id: 1, title: "Behind the scenes — game day prep", caption: "The grind never stops 💪 #BNZBreakers", type: "Reel", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
+    { id: 1, title: "Behind the scenes — game day prep", caption: "The grind never stops 💪 #BNZBreakers", type: "Static", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
     { id: 2, title: "Player spotlight: week 3", caption: "Meet our star of the week!", type: "Carousel", status: "scheduled", scheduledDate: "2026-06-17", scheduledTime: "09:00", images: [] },
-    { id: 3, title: "Fan Q&A compilation", caption: "You asked, we answered 🙌", type: "Story", status: "scheduled", scheduledDate: "2026-06-19", scheduledTime: "14:00", images: [] },
+    { id: 3, title: "Fan Q&A compilation", caption: "You asked, we answered 🙌", type: "Video", status: "scheduled", scheduledDate: "2026-06-19", scheduledTime: "14:00", images: [] },
   ],
   tiktok: [
     { id: 1, title: "Training drill highlights", caption: "This drill = 🔥", type: "Video", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
     { id: 2, title: "Meet the team challenge", caption: "Get to know us!", type: "Video", status: "scheduled", scheduledDate: "2026-06-18", scheduledTime: "12:00", images: [] },
   ],
   facebook: [
-    { id: 1, title: "Ticket giveaway — share to win", caption: "Tag a friend to win two tickets to our next home game!", type: "Post", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
-    { id: 2, title: "Community event announcement", caption: "See you there 🏀", type: "Event", status: "scheduled", scheduledDate: "2026-06-20", scheduledTime: "10:00", images: [] },
+    { id: 1, title: "Ticket giveaway — share to win", caption: "Tag a friend to win two tickets to our next home game!", type: "Static", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
+    { id: 2, title: "Community event announcement", caption: "See you there 🏀", type: "Carousel", status: "scheduled", scheduledDate: "2026-06-20", scheduledTime: "10:00", images: [] },
   ],
   linkedin: [
-    { id: 1, title: "Youth development program launch", caption: "We're proud to announce our new youth program in partnership with local schools.", type: "Article", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
-    { id: 2, title: "Season wrap-up: by the numbers", caption: "What a season it's been.", type: "Post", status: "scheduled", scheduledDate: "2026-06-21", scheduledTime: "08:00", images: [] },
+    { id: 1, title: "Youth development program launch", caption: "We're proud to announce our new youth program in partnership with local schools.", type: "Static", status: "draft", scheduledDate: "", scheduledTime: "", images: [] },
+    { id: 2, title: "Season wrap-up: by the numbers", caption: "What a season it's been.", type: "Video", status: "scheduled", scheduledDate: "2026-06-21", scheduledTime: "08:00", images: [] },
   ],
 };

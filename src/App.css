@@ -52,7 +52,13 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   gap: 1px;
   padding: 10px 8px;
   flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
 }
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
 
 .nav-item {
   display: flex;
@@ -300,10 +306,11 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 
 .calendar-cell {
   background: var(--surface);
-  min-height: 100px;
+  height: 110px;
   padding: 8px;
   position: relative;
   vertical-align: top;
+  overflow: hidden;
 }
 .calendar-cell.empty { background: rgba(0,0,0,0.02); }
 .calendar-cell.today { background: rgba(99,102,241,0.07); }
@@ -758,7 +765,7 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 }
 .overview-cal-header h1 { font-size: 22px; font-weight: 700; }
 
-.overview-cal-grid .calendar-cell { min-height: 80px; }
+.overview-cal-grid .calendar-cell { height: 110px; overflow: hidden; }
 
 .overview-kanban-section { padding: 24px 28px 32px; }
 

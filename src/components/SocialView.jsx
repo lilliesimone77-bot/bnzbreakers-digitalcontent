@@ -26,10 +26,10 @@ const LinkedInIcon = ({ size = 28 }) => (
 const PLATFORM_ICONS = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, linkedin: LinkedInIcon };
 
 const PLATFORM_CONFIG = {
-  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.12)", types: ["Reel", "Carousel", "Story", "Post"] },
-  tiktok:    { label: "TikTok",    color: "#010101", bg: "rgba(0,0,0,0.06)",       types: ["Video", "Duet", "Stitch"] },
-  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.12)",  types: ["Post", "Reel", "Story", "Event"] },
-  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.12)",  types: ["Post", "Article", "Poll"] },
+  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.12)", types: ["Carousel", "Static", "Video"] },
+  tiktok:    { label: "TikTok",    color: "#010101", bg: "rgba(0,0,0,0.06)",       types: ["Carousel", "Static", "Video"] },
+  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.12)",  types: ["Carousel", "Static", "Video"] },
+  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.12)",  types: ["Carousel", "Static", "Video"] },
 };
 
 const STATUSES = [
