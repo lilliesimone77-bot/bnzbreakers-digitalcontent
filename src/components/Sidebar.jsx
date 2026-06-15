@@ -17,20 +17,17 @@ const BasketballIcon = () => (
   </svg>
 );
 
-const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
-    <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2"/>
-    <path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    <rect x="7" y="14" width="2" height="2" fill="currentColor"/>
-    <rect x="11" y="14" width="2" height="2" fill="currentColor"/>
-    <rect x="15" y="14" width="2" height="2" fill="currentColor"/>
-  </svg>
-);
-
-const LightbulbIcon = () => (
+const IdeationIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
     <path d="M9 21h6M10 17h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
     <path d="M12 3a7 7 0 0 1 4 12.7V17H8v-1.3A7 7 0 0 1 12 3z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>
+);
+
+const InsightsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <path d="M3 17l4-5 4 3 4-6 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M3 21h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
   </svg>
 );
 
@@ -70,55 +67,49 @@ const LinkedInIcon = () => (
 );
 
 export default function Sidebar({ view, setView }) {
-  const navItems = [
-    { id: "home", label: "Home", Icon: HomeIcon },
-    { id: "kanban", label: "Overview", Icon: BasketballIcon },
-    { id: "backlog", label: "Brain Dump", Icon: LightbulbIcon },
-    { id: "team", label: "Team", Icon: TeamIcon },
-  ];
-
-  const socialItems = [
-    { id: "instagram", label: "Instagram", Icon: InstagramIcon, color: "#E1306C" },
-    { id: "tiktok", label: "TikTok", Icon: TikTokIcon, color: "#ffffff" },
-    { id: "facebook", label: "Facebook", Icon: FacebookIcon, color: "#1877F2" },
-    { id: "linkedin", label: "LinkedIn", Icon: LinkedInIcon, color: "#0A66C2" },
-  ];
+  const navBtn = (id, label, Icon, color) => (
+    <button
+      key={id}
+      className={`nav-item ${view === id ? "active" : ""}`}
+      onClick={() => setView(id)}
+    >
+      <span className="nav-icon" style={color && view === id ? { color } : {}}>
+        <Icon />
+      </span>
+      <span>{label}</span>
+    </button>
+  );
 
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
         <img src={bnzLogo} alt="BNZ Breakers" className="sidebar-logo-img" />
       </div>
+
       <nav className="sidebar-nav">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            className={`nav-item ${view === item.id ? "active" : ""}`}
-            onClick={() => setView(item.id)}
-          >
-            <span className="nav-icon">
-              {item.Icon ? <item.Icon /> : item.icon}
-            </span>
-            <span>{item.label}</span>
-          </button>
-        ))}
+        {navBtn("home",   "Home",             HomeIcon)}
+        {navBtn("kanban", "Content Overview", BasketballIcon)}
 
         <div className="nav-section-label">Social Channels</div>
+        {navBtn("instagram", "Instagram", InstagramIcon, "#E1306C")}
+        {navBtn("tiktok",    "TikTok",    TikTokIcon,    "#ffffff")}
+        {navBtn("facebook",  "Facebook",  FacebookIcon,  "#1877F2")}
+        {navBtn("linkedin",  "LinkedIn",  LinkedInIcon,  "#0A66C2")}
 
-        {socialItems.map(({ id, label, Icon, color }) => (
-          <button
-            key={id}
-            className={`nav-item ${view === id ? "active" : ""}`}
-            onClick={() => setView(id)}
-          >
-            <span className="nav-icon social-icon" style={{ color: view === id ? color : undefined }}>
-              <Icon />
-            </span>
-            <span>{label}</span>
-          </button>
-        ))}
+        <div className="nav-section-label">Processes</div>
+        {navBtn("ideation", "Ideation", IdeationIcon)}
+        {navBtn("insights", "Insights", InsightsIcon)}
       </nav>
+
       <div className="sidebar-footer">
+        <button
+          className={`nav-item ${view === "team" ? "active" : ""}`}
+          style={{ width: "100%", marginBottom: 8 }}
+          onClick={() => setView("team")}
+        >
+          <span className="nav-icon"><TeamIcon /></span>
+          <span>Team</span>
+        </button>
         <div className="user-badge">
           <div className="user-avatar">LM</div>
           <div className="user-info">

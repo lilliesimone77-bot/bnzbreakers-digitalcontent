@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import OverviewPage from "./components/OverviewPage";
 import BacklogView from "./components/BacklogView";
+import InsightsView from "./components/InsightsView";
 import TeamView from "./components/TeamView";
 import SocialView from "./components/SocialView";
 import { initialContent, initialSocialPosts } from "./data/initialData";
@@ -22,7 +23,8 @@ export default function App() {
       <main className="main">
         {view === "home" && <HomePage />}
         {view === "kanban" && <OverviewPage content={content} setContent={setContent} socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />}
-        {view === "backlog" && <BacklogView content={content} setContent={setContent} />}
+        {view === "ideation" && <BacklogView />}
+        {view === "insights" && <InsightsView />}
         {view === "team" && <TeamView content={content} />}
         {["instagram", "tiktok", "facebook", "linkedin"].includes(view) && (
           <SocialView
