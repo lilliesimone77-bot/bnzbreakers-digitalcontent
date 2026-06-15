@@ -1,79 +1,96 @@
 import { useState, useRef } from "react";
+import bnzLogo from "../assets/bnz-breakers-logo.png";
 
-const InstagramIcon = ({ size = 28 }) => (
-  <svg viewBox="0 0 24 24" fill="none" width={size} height={size}>
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+/* ─── Platform icons (minimal) ─── */
+const InstagramIcon = ({ size = 22 }) => (
+  <svg viewBox="0 0 24 24" fill="none" width={size} height={size} stroke="currentColor" strokeWidth="1.5">
+    <rect x="2" y="2" width="20" height="20" rx="6"/>
+    <circle cx="12" cy="12" r="4.5"/>
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
   </svg>
 );
-const TikTokIcon = ({ size = 28 }) => (
+const TikTokIcon = ({ size = 22 }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size}>
     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
   </svg>
 );
-const FacebookIcon = ({ size = 28 }) => (
+const FacebookIcon = ({ size = 22 }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size}>
     <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.883v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
   </svg>
 );
-const LinkedInIcon = ({ size = 28 }) => (
+const LinkedInIcon = ({ size = 22 }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" width={size} height={size}>
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+  </svg>
+);
+
+/* ─── Heart / Comment / Send / Bookmark SVG icons (outline) ─── */
+const HeartIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </svg>
+);
+const CommentIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+);
+const SendIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
+    <line x1="22" y1="2" x2="11" y2="13"/>
+    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </svg>
+);
+const BookmarkIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
+    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
   </svg>
 );
 
 const PLATFORM_ICONS = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, linkedin: LinkedInIcon };
 
 const PLATFORM_CONFIG = {
-  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.12)", handle: "@bnzbreakers", types: ["Carousel", "Static", "Video"] },
-  tiktok:    { label: "TikTok",    color: "#010101", bg: "rgba(0,0,0,0.06)",       handle: "@bnzbreakers", types: ["Carousel", "Static", "Video"] },
-  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.12)",  handle: "BNZ Breakers", types: ["Carousel", "Static", "Video"] },
-  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.12)",  handle: "BNZ Breakers", types: ["Carousel", "Static", "Video"] },
+  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.1)", handle: "breakersnz",   types: ["Static", "Carousel", "Video"] },
+  tiktok:    { label: "TikTok",    color: "#fe2c55", bg: "rgba(254,44,85,0.08)",  handle: "breakersnz",   types: ["Static", "Carousel", "Video"] },
+  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.1)",  handle: "BNZ Breakers", types: ["Static", "Carousel", "Video"] },
+  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.1)",  handle: "BNZ Breakers", types: ["Static", "Carousel", "Video"] },
 };
-
-const STATUSES = [
-  { value: "draft",             label: "Draft",             color: "#94a3b8" },
-  { value: "awaiting_approval", label: "Awaiting Approval", color: "#f59e0b" },
-  { value: "scheduled",         label: "Scheduled",         color: "#10b981" },
-  { value: "posted",            label: "Posted",            color: "#6366f1" },
-];
 
 const CAL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-// ── Image drop zone ──
+/* ─── Image drop zone ─── */
 function ImageDropZone({ images, onImagesChange }) {
-  const [draggingOver, setDraggingOver] = useState(false);
-  const inputRef = useRef();
-
-  const addFiles = (files) => {
-    const newImages = Array.from(files)
+  const [over, setOver] = useState(false);
+  const ref = useRef();
+  const add = (files) => {
+    const items = Array.from(files)
       .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"))
-      .map((file) => ({ id: Date.now() + Math.random(), name: file.name, url: URL.createObjectURL(file) }));
-    onImagesChange([...images, ...newImages]);
+      .map((f) => ({ id: Date.now() + Math.random(), name: f.name, url: URL.createObjectURL(f) }));
+    onImagesChange([...images, ...items]);
   };
-
   return (
-    <div className="image-drop-section">
+    <div className="dz-wrap">
       <div
-        className={`drop-zone ${draggingOver ? "drag-active" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDraggingOver(true); }}
-        onDragLeave={() => setDraggingOver(false)}
-        onDrop={(e) => { e.preventDefault(); setDraggingOver(false); addFiles(e.dataTransfer.files); }}
-        onClick={() => inputRef.current.click()}
+        className={`dz-zone ${over ? "dz-over" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
+        onClick={() => ref.current.click()}
       >
-        <input ref={inputRef} type="file" accept="image/*,video/*" multiple style={{ display: "none" }}
-          onChange={(e) => addFiles(Array.from(e.target.files))} />
-        <div className="drop-zone-icon">🖼️</div>
-        <div className="drop-zone-text">{draggingOver ? "Drop here" : "Drag & drop or click to browse"}</div>
-        <div className="drop-zone-sub">PNG, JPG, GIF, MP4 supported</div>
+        <input ref={ref} type="file" accept="image/*,video/*" multiple style={{ display: "none" }} onChange={(e) => add(e.target.files)} />
+        <svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" strokeWidth="1.5" style={{ opacity: 0.4 }}>
+          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span className="dz-text">{over ? "Drop here" : "Add media"}</span>
       </div>
       {images.length > 0 && (
-        <div className="image-previews">
+        <div className="dz-previews">
           {images.map((img) => (
-            <div key={img.id} className="image-preview-thumb">
-              <img src={img.url} alt={img.name} />
-              <button className="remove-image" onClick={(e) => { e.stopPropagation(); onImagesChange(images.filter((i) => i.id !== img.id)); }}>✕</button>
+            <div key={img.id} className="dz-thumb">
+              <img src={img.url} alt="" />
+              <button onClick={(e) => { e.stopPropagation(); onImagesChange(images.filter((i) => i.id !== img.id)); }}>✕</button>
             </div>
           ))}
         </div>
@@ -82,244 +99,230 @@ function ImageDropZone({ images, onImagesChange }) {
   );
 }
 
-// ── Feed mockup modal ──
-function FeedMockupModal({ post, platform, config, onClose }) {
+/* ─── Feed mockup (Instagram-style) ─── */
+function FeedMockup({ post, platform, config, onClose }) {
   const PlatformIcon = PLATFORM_ICONS[platform];
-  const isInsta = platform === "instagram";
-  const isTikTok = platform === "tiktok";
-  const isLinkedIn = platform === "linkedin";
-  const isFacebook = platform === "facebook";
+  const isInsta = platform === "instagram" || platform === "tiktok";
+  const today = new Date();
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
+    : `${today.getDate()} ${months[today.getMonth()]}`;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="feed-mockup-wrap" onClick={(e) => e.stopPropagation()}>
-        <div className="feed-mockup-header">
-          <span style={{ color: config.color, display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15 }}>
-            <PlatformIcon size={18} /> {config.label} Preview
+      <div className="mockup-outer" onClick={(e) => e.stopPropagation()}>
+        <div className="mockup-topbar">
+          <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 14, color: config.color }}>
+            <PlatformIcon size={16} /> {config.label} Preview
           </span>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
 
-        <div className="feed-mockup-phone">
-          <div className="feed-mockup-screen">
-            {/* Post card */}
-            <div className="mockup-post-card">
-              {/* Header */}
-              <div className="mockup-post-head">
-                <div className="mockup-avatar">
-                  <PlatformIcon size={14} />
-                </div>
-                <div className="mockup-account-info">
-                  <div className="mockup-username">{config.handle}</div>
-                  {(isFacebook || isLinkedIn) && <div className="mockup-subtext">Just now · 🌐</div>}
-                  {isInsta && <div className="mockup-subtext">Auckland, New Zealand</div>}
-                </div>
-                {isInsta && <button className="mockup-follow-btn">Follow</button>}
-                <div className="mockup-more">•••</div>
+        {/* Phone frame */}
+        <div className="mockup-phone-bg">
+          <div className="mockup-card">
+            {/* Header */}
+            <div className="mockup-head">
+              <div className="mockup-avatar-wrap">
+                <img src={bnzLogo} alt="BNZ Breakers" className="mockup-avatar-img" />
               </div>
-
-              {/* Image / media */}
-              {post.images && post.images.length > 0 ? (
-                <div className="mockup-media">
-                  <img src={post.images[0].url} alt="Post media" className="mockup-img" />
-                  {post.type === "Carousel" && post.images.length > 1 && (
-                    <div className="mockup-carousel-badge">1 / {post.images.length}</div>
+              <div className="mockup-head-info">
+                <div className="mockup-handle-row">
+                  <span className="mockup-handle">{config.handle}</span>
+                  {(platform === "instagram" || platform === "tiktok") && (
+                    <svg viewBox="0 0 22 22" width="14" height="14" style={{ marginLeft: 3, flexShrink: 0 }}>
+                      <circle cx="11" cy="11" r="11" fill="#0095f6"/>
+                      <path d="M7 11l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                    </svg>
                   )}
                 </div>
-              ) : (
-                <div className="mockup-media mockup-media-empty">
-                  <span style={{ fontSize: 32 }}>🖼️</span>
-                  <span style={{ fontSize: 12, color: "#aaa", marginTop: 6 }}>No media added</span>
-                </div>
-              )}
-
-              {/* Actions */}
-              {(isInsta || isTikTok) && (
-                <div className="mockup-actions">
-                  <div className="mockup-action-left">
-                    <span className="mockup-action-icon">🤍</span>
-                    <span className="mockup-action-icon">💬</span>
-                    <span className="mockup-action-icon">✈️</span>
-                  </div>
-                  <span className="mockup-action-icon">🔖</span>
-                </div>
-              )}
-              {(isFacebook || isLinkedIn) && (
-                <div className="mockup-fb-actions">
-                  <span>👍 Like</span>
-                  <span>💬 Comment</span>
-                  <span>↗ Share</span>
-                </div>
-              )}
-
-              {/* Caption */}
-              <div className="mockup-caption-wrap">
-                {isInsta && <span className="mockup-likes">0 likes</span>}
-                <div className="mockup-caption">
-                  <span className="mockup-caption-user">{config.handle} </span>
-                  {post.caption || <span style={{ color: "#aaa", fontStyle: "italic" }}>No caption yet</span>}
-                </div>
-                {post.type && (
-                  <div className="mockup-type-tag">#{post.type.toLowerCase()}</div>
-                )}
+                {post.scheduledDate && <span className="mockup-subline">{dateLabel}</span>}
               </div>
+              <div className="mockup-dots">•••</div>
+            </div>
+
+            {/* Image */}
+            <div className="mockup-img-wrap">
+              {post.images && post.images.length > 0 ? (
+                <>
+                  <img src={post.images[0].url} alt="Post" className="mockup-post-img" />
+                  {post.type === "Carousel" && post.images.length > 1 && (
+                    <div className="mockup-carousel-pill">1/{post.images.length}</div>
+                  )}
+                </>
+              ) : (
+                <div className="mockup-img-empty">
+                  <svg viewBox="0 0 24 24" fill="none" width="36" height="36" stroke="#ccc" strokeWidth="1.2">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#ccc"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span>No media added</span>
+                </div>
+              )}
+            </div>
+
+            {/* Actions */}
+            {isInsta && (
+              <div className="mockup-actions-row">
+                <div className="mockup-actions-left">
+                  <HeartIcon /><CommentIcon /><SendIcon />
+                </div>
+                <BookmarkIcon />
+              </div>
+            )}
+            {(platform === "facebook" || platform === "linkedin") && (
+              <div className="mockup-fb-bar">
+                <span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span>
+              </div>
+            )}
+
+            {/* Caption */}
+            <div className="mockup-caption-area">
+              {isInsta && <div className="mockup-likes">Liked by <strong>bnz_fan</strong> and others</div>}
+              <div className="mockup-caption-text">
+                <strong>{config.handle}</strong>{" "}
+                {post.caption || <span style={{ color: "#aaa", fontStyle: "italic", fontWeight: 400 }}>No caption yet</span>}
+              </div>
+              {isInsta && <div className="mockup-date-label">{dateLabel}</div>}
             </div>
           </div>
         </div>
 
-        <div className="feed-mockup-meta">
+        <div className="mockup-post-title-bar">
           <strong>{post.title || "Untitled"}</strong>
-          {post.scheduledDate && <span>Scheduled for {new Date(post.scheduledDate + "T12:00:00").toLocaleDateString("en-NZ", { day: "numeric", month: "long" })} {post.scheduledTime && `at ${post.scheduledTime}`}</span>}
+          <span className="mockup-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
         </div>
       </div>
     </div>
   );
 }
 
-// ── Inline new post form inside drafts section ──
+/* ─── New post form (inline) ─── */
 function NewPostForm({ config, onSave, onCancel }) {
-  const [type, setType]       = useState(config.types[0]);
-  const [title, setTitle]     = useState("");
+  const [type, setType]     = useState(config.types[0]);
+  const [title, setTitle]   = useState("");
   const [caption, setCaption] = useState("");
-  const [images, setImages]   = useState([]);
-  const [status, setStatus]   = useState("draft");
-  const [date, setDate]       = useState("");
-  const [time, setTime]       = useState("");
-
-  const handleSave = () => {
-    if (!title.trim()) return;
-    onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status, scheduledDate: date, scheduledTime: time });
-  };
+  const [images, setImages] = useState([]);
+  const [date, setDate]     = useState("");
+  const [time, setTime]     = useState("");
 
   return (
-    <div className="new-post-form">
-      {/* Post type */}
-      <div className="npf-type-row">
+    <div className="npf">
+      <div className="npf-types">
         {config.types.map((t) => (
-          <button
-            key={t}
-            className={`npf-type-btn ${type === t ? "active" : ""}`}
-            style={type === t ? { borderColor: config.color, color: config.color, background: `${config.color}12` } : {}}
-            onClick={() => setType(t)}
-          >
-            {t === "Carousel" && "🗂 "}
-            {t === "Static" && "🖼 "}
-            {t === "Video" && "🎬 "}
+          <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
+            style={type === t ? { borderColor: config.color, color: config.color } : {}}
+            onClick={() => setType(t)}>
             {t}
           </button>
         ))}
       </div>
-
-      <div className="npf-field">
-        <label className="field-label">Title</label>
-        <input
-          className="field-input"
-          placeholder="Post title…"
-          value={title}
-          autoFocus
-          onChange={(e) => setTitle(e.target.value)}
-        />
+      <input className="npf-input" placeholder="Title" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
+      <textarea className="npf-textarea" placeholder="Caption…" rows={3} value={caption} onChange={(e) => setCaption(e.target.value)} />
+      <ImageDropZone images={images} onImagesChange={setImages} />
+      <div className="npf-row">
+        <input className="npf-mini" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input className="npf-mini" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </div>
-
-      <div className="npf-field">
-        <label className="field-label">Caption</label>
-        <textarea
-          className="field-textarea"
-          rows={3}
-          placeholder="Write your caption…"
-          value={caption}
-          onChange={(e) => setCaption(e.target.value)}
-        />
-      </div>
-
-      <div className="npf-field">
-        <label className="field-label">Media</label>
-        <ImageDropZone images={images} onImagesChange={setImages} />
-      </div>
-
-      <div className="npf-schedule-row">
-        <div className="npf-field" style={{ flex: 1 }}>
-          <label className="field-label">Status</label>
-          <select className="field-input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </div>
-        <div className="npf-field" style={{ flex: 1 }}>
-          <label className="field-label">Schedule Date</label>
-          <input className="field-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </div>
-        <div className="npf-field" style={{ flex: 1 }}>
-          <label className="field-label">Time</label>
-          <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        </div>
-      </div>
-
-      <div className="npf-actions">
-        <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>
-        <button className="btn btn-primary" disabled={!title.trim()} onClick={handleSave}>Save Post</button>
+      <div className="npf-btns">
+        <button className="sv-btn-ghost" onClick={onCancel}>Cancel</button>
+        <button className="sv-btn-primary" disabled={!title.trim()} onClick={() =>
+          onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status: "draft", scheduledDate: date, scheduledTime: time })
+        }>Save Draft</button>
       </div>
     </div>
   );
 }
 
-// ── Post card (drafts list) ──
-function PostCard({ post, config, onUpdate, onDelete, onSchedule, onPreview }) {
-  const [expanded, setExpanded] = useState(false);
+/* ─── Draft post card ─── */
+function DraftCard({ post, config, onUpdate, onDelete, onPreview, onApprove }) {
+  const [open, setOpen] = useState(false);
+
+  const statusColor = post.status === "awaiting_approval" ? "#f59e0b" : "#94a3b8";
+  const isAwaiting = post.status === "awaiting_approval";
+
   return (
-    <div className={`post-card ${expanded ? "expanded" : ""}`}>
-      <div className="post-card-header" onClick={() => setExpanded(!expanded)}>
-        <div className="post-card-left">
-          <div className="post-type-chip" style={{ background: config.bg, color: config.color }}>{post.type}</div>
-          <span className="post-card-title">{post.title || "Untitled post"}</span>
+    <div className={`draft-card ${isAwaiting ? "draft-awaiting" : ""}`}>
+      <div className="draft-card-top" onClick={() => setOpen((o) => !o)}>
+        <div className="draft-card-left">
+          <span className="draft-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
+          <span className="draft-title">{post.title || "Untitled"}</span>
         </div>
-        <div className="post-card-actions" onClick={(e) => e.stopPropagation()}>
-          <button className="btn btn-sm" style={{ background: "rgba(99,102,241,0.12)", color: "#6366f1" }} onClick={() => onPreview(post)}>Preview</button>
-          {post.status === "draft" && (
-            <button className="btn btn-sm" style={{ background: "rgba(139,92,246,0.15)", color: "#8b5cf6" }} onClick={() => onSchedule(post)}>
-              Schedule →
+        <div className="draft-card-actions" onClick={(e) => e.stopPropagation()}>
+          {/* Awaiting approval toggle */}
+          <button
+            className={`sv-action-btn ${isAwaiting ? "sv-action-amber" : ""}`}
+            title={isAwaiting ? "Pending approval…" : "Send for approval"}
+            onClick={() => onUpdate(post.id, "status", isAwaiting ? "draft" : "awaiting_approval")}
+          >
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="10" cy="10" r="8.5"/>
+              <path d="M6.5 10l2.5 2.5 4.5-4.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            {isAwaiting ? "Pending" : "Approval"}
+          </button>
+
+          {/* Approve (only when awaiting) */}
+          {isAwaiting && (
+            <button className="sv-action-btn sv-action-green" title="Approve & schedule" onClick={() => onApprove(post)}>
+              ✓ Approve
             </button>
           )}
-          <button className="btn btn-sm btn-ghost" onClick={() => onDelete(post.id)}>✕</button>
-          <span className="expand-arrow">{expanded ? "▲" : "▼"}</span>
+
+          {/* Preview */}
+          <button className="sv-icon-btn" title="Preview" onClick={() => onPreview(post)}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
+              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+              <circle cx="10" cy="10" r="2.5"/>
+            </svg>
+          </button>
+
+          <button className="sv-icon-btn sv-icon-del" title="Delete" onClick={() => onDelete(post.id)}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
+              <path d="M3 5h14M8 5V3h4v2M6 5l.8 12h6.4L14 5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          <span className="draft-chevron">{open ? "▲" : "▼"}</span>
         </div>
       </div>
-      {expanded && (
-        <div className="post-card-body">
-          <label className="field-label">Post Title</label>
-          <input className="field-input" value={post.title} onChange={(e) => onUpdate(post.id, "title", e.target.value)} placeholder="Post title..." />
-          <label className="field-label" style={{ marginTop: 12 }}>Caption / Copy</label>
-          <textarea className="field-textarea" rows={3} value={post.caption} onChange={(e) => onUpdate(post.id, "caption", e.target.value)} placeholder="Write your caption here..." />
-          <label className="field-label" style={{ marginTop: 12 }}>Media</label>
-          <ImageDropZone images={post.images} onImagesChange={(imgs) => onUpdate(post.id, "images", imgs)} />
+
+      {open && (
+        <div className="draft-card-body">
+          <input className="npf-input" value={post.title} placeholder="Title" onChange={(e) => onUpdate(post.id, "title", e.target.value)} />
+          <textarea className="npf-textarea" rows={3} value={post.caption} placeholder="Caption…" onChange={(e) => onUpdate(post.id, "caption", e.target.value)} />
+          <ImageDropZone images={post.images || []} onImagesChange={(imgs) => onUpdate(post.id, "images", imgs)} />
         </div>
       )}
     </div>
   );
 }
 
-// ── Schedule modal ──
+/* ─── Schedule modal ─── */
 function ScheduleModal({ post, config, onConfirm, onClose }) {
   const [date, setDate] = useState(post.scheduledDate || "");
   const [time, setTime] = useState(post.scheduledTime || "09:00");
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 380 }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal" style={{ width: 360 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Schedule Post</h2>
+          <h2>Approve & Schedule</h2>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
-          <div className="schedule-preview-title">{post.title}</div>
+          <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>"{post.title}" will move to the calendar once scheduled.</p>
           <label className="field-label">Date</label>
           <input className="field-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           <label className="field-label" style={{ marginTop: 12 }}>Time</label>
           <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
         <div className="modal-footer">
-          <div />
+          <div/>
           <div className="modal-footer-right">
             <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={!date} onClick={() => onConfirm(post.id, date, time)}>Confirm Schedule</button>
+            <button className="btn btn-primary" disabled={!date} onClick={() => onConfirm(post.id, date, time)}>
+              Confirm & Schedule
+            </button>
           </div>
         </div>
       </div>
@@ -327,64 +330,52 @@ function ScheduleModal({ post, config, onConfirm, onClose }) {
   );
 }
 
-// ── Platform calendar ──
+/* ─── Platform calendar ─── */
 function PlatformCalendar({ posts, config, platform, onCreatePost, onPreviewPost }) {
   const today = new Date();
-  const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [createDate, setCreateDate] = useState(null);
 
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
+  const year = view.getFullYear();
+  const month = view.getMonth();
   const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const monthLabel = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const dim = new Date(year, month + 1, 0).getDate();
+  const monthLabel = view.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   const cells = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  for (let d = 1; d <= dim; d++) cells.push(d);
 
-  const dateStr = (day) =>
-    `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-  const isToday = (day) =>
-    day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
-
-  const postsOnDay = (day) =>
-    posts.filter((p) => p.status === "scheduled" && p.scheduledDate === dateStr(day));
-
-  const [createDate, setCreateDate] = useState(null);
+  const ds = (d) => `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const isToday = (d) => d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+  const dayPosts = (d) => posts.filter((p) => p.status === "scheduled" && p.scheduledDate === ds(d));
 
   return (
     <div className="sv-cal-wrap">
       <div className="sv-cal-nav">
-        <button className="btn btn-ghost btn-sm" onClick={() => setViewDate(new Date(year, month - 1, 1))}>‹</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setView(new Date(year, month - 1, 1))}>‹</button>
         <span className="month-label">{monthLabel}</span>
-        <button className="btn btn-ghost btn-sm" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setView(new Date(year, month + 1, 1))}>›</button>
       </div>
       <div className="sv-cal-grid">
         {CAL_DAYS.map((d) => <div key={d} className="sv-cal-day-header">{d}</div>)}
         {cells.map((day, i) => {
-          const dayPosts = day ? postsOnDay(day) : [];
+          const dp = day ? dayPosts(day) : [];
           return (
-            <div
-              key={i}
+            <div key={i}
               className={`sv-cal-cell ${day ? "sv-cal-clickable" : "sv-cal-empty"} ${isToday(day) ? "sv-cal-today" : ""}`}
-              onClick={() => day && !dayPosts.length && setCreateDate(dateStr(day))}
+              onClick={() => day && dp.length === 0 && setCreateDate(ds(day))}
             >
               {day && <span className="sv-cal-num">{day}</span>}
               <div className="sv-cal-chips">
-                {dayPosts.map((p) => (
-                  <div
-                    key={p.id}
-                    className="sv-cal-chip sv-cal-chip-clickable"
+                {dp.map((p) => (
+                  <div key={p.id} className="sv-cal-chip sv-cal-chip-clickable"
                     style={{ background: `${config.color}18`, color: config.color }}
-                    onClick={(e) => { e.stopPropagation(); onPreviewPost(p); }}
-                  >
+                    onClick={(e) => { e.stopPropagation(); onPreviewPost(p); }}>
                     {p.title || "Untitled"}
                   </div>
                 ))}
-                {day && !dayPosts.length && (
-                  <div className="sv-cal-add-hint">+</div>
-                )}
+                {day && dp.length === 0 && <div className="sv-cal-add-hint">+</div>}
               </div>
             </div>
           );
@@ -392,74 +383,59 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onPreviewPost
       </div>
 
       {createDate && (
-        <CalendarCreateModal
-          dateStr={createDate}
-          config={config}
-          platform={platform}
+        <CalCreateModal dateStr={createDate} config={config} platform={platform}
           onClose={() => setCreateDate(null)}
-          onSave={(post) => { onCreatePost(post); setCreateDate(null); }}
-        />
+          onSave={(p) => { onCreatePost(p); setCreateDate(null); }} />
       )}
     </div>
   );
 }
 
-// ── Calendar date create modal ──
-function CalendarCreateModal({ dateStr, config, platform, onClose, onSave }) {
-  const label = new Date(dateStr + "T12:00:00").toLocaleDateString("en-NZ", {
-    weekday: "long", month: "long", day: "numeric", year: "numeric",
-  });
+/* ─── Calendar create modal ─── */
+function CalCreateModal({ dateStr, config, platform, onClose, onSave }) {
+  const label = new Date(dateStr + "T12:00").toLocaleDateString("en-NZ", { weekday: "long", month: "long", day: "numeric" });
   const PlatformIcon = PLATFORM_ICONS[platform];
-
-  const [type, setType]       = useState(config.types[0]);
-  const [title, setTitle]     = useState("");
+  const [type, setType]     = useState(config.types[0]);
+  const [title, setTitle]   = useState("");
   const [caption, setCaption] = useState("");
-  const [images, setImages]   = useState([]);
-  const [status, setStatus]   = useState("scheduled");
-  const [time, setTime]       = useState("09:00");
-
-  const handleSave = () => {
-    if (!title.trim()) return;
-    onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status, scheduledDate: dateStr, scheduledTime: time });
-  };
+  const [images, setImages] = useState([]);
+  const [time, setTime]     = useState("09:00");
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 500 }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal" style={{ width: 480 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: config.color, display: "flex" }}><PlatformIcon size={18} /></span>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <span style={{ color: config.color }}><PlatformIcon size={17} /></span>
             <h2>{label}</h2>
           </div>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
-          <div className="npf-type-row">
+          <div className="npf-types" style={{ marginBottom: 12 }}>
             {config.types.map((t) => (
-              <button
-                key={t}
-                className={`npf-type-btn ${type === t ? "active" : ""}`}
-                style={type === t ? { borderColor: config.color, color: config.color, background: `${config.color}12` } : {}}
-                onClick={() => setType(t)}
-              >
-                {t === "Carousel" && "🗂 "}{t === "Static" && "🖼 "}{t === "Video" && "🎬 "}{t}
-              </button>
+              <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
+                style={type === t ? { borderColor: config.color, color: config.color } : {}}
+                onClick={() => setType(t)}>{t}</button>
             ))}
           </div>
-          <label className="field-label" style={{ marginTop: 12 }}>Title</label>
+          <label className="field-label">Title</label>
           <input className="field-input" placeholder="Post title…" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
-          <label className="field-label" style={{ marginTop: 12 }}>Caption</label>
-          <textarea className="field-textarea" rows={3} placeholder="Write your caption…" value={caption} onChange={(e) => setCaption(e.target.value)} />
-          <label className="field-label" style={{ marginTop: 12 }}>Media</label>
+          <label className="field-label" style={{ marginTop: 10 }}>Caption</label>
+          <textarea className="field-textarea" rows={3} placeholder="Caption…" value={caption} onChange={(e) => setCaption(e.target.value)} />
+          <label className="field-label" style={{ marginTop: 10 }}>Media</label>
           <ImageDropZone images={images} onImagesChange={setImages} />
-          <label className="field-label" style={{ marginTop: 12 }}>Time</label>
+          <label className="field-label" style={{ marginTop: 10 }}>Time</label>
           <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
         <div className="modal-footer">
-          <div />
+          <div/>
           <div className="modal-footer-right">
             <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={!title.trim()} onClick={handleSave}>Save Post</button>
+            <button className="btn btn-primary" disabled={!title.trim()}
+              onClick={() => onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status: "scheduled", scheduledDate: dateStr, scheduledTime: time })}>
+              Save Post
+            </button>
           </div>
         </div>
       </div>
@@ -467,39 +443,34 @@ function CalendarCreateModal({ dateStr, config, platform, onClose, onSave }) {
   );
 }
 
-// ── Main view ──
+/* ─── Main SocialView ─── */
 export default function SocialView({ platform, posts, setPosts }) {
   const config = PLATFORM_CONFIG[platform];
-  const [scheduling, setScheduling] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [showNewForm, setShowNewForm] = useState(false);
-  const [brainDump, setBrainDump] = useState("");
   const PlatformIcon = PLATFORM_ICONS[platform];
+  const [preview, setPreview]       = useState(null);
+  const [approving, setApproving]   = useState(null);
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [ideas, setIdeas]           = useState("");
 
-  const drafts = posts.filter((p) => p.status === "draft");
+  const drafts    = posts.filter((p) => p.status === "draft" || p.status === "awaiting_approval");
   const scheduled = posts.filter((p) => p.status === "scheduled").sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""));
 
-  const saveNewPost = (post) => {
-    setPosts((p) => [...p, post]);
-    setShowNewForm(false);
-  };
+  const saveNew = (post) => { setPosts((p) => [...p, post]); setShowNewForm(false); };
+  const updatePost = (id, field, value) => setPosts((p) => p.map((x) => x.id === id ? { ...x, [field]: value } : x));
+  const deletePost = (id) => setPosts((p) => p.filter((x) => x.id !== id));
 
-  const updatePost = (id, field, value) =>
-    setPosts((p) => p.map((post) => post.id === id ? { ...post, [field]: value } : post));
-
-  const deletePost = (id) => setPosts((p) => p.filter((post) => post.id !== id));
-
-  const confirmSchedule = (id, date, time) => {
-    setPosts((p) => p.map((post) => post.id === id ? { ...post, status: "scheduled", scheduledDate: date, scheduledTime: time } : post));
-    setScheduling(null);
+  const confirmApprove = (id, date, time) => {
+    setPosts((p) => p.map((x) => x.id === id ? { ...x, status: "scheduled", scheduledDate: date, scheduledTime: time } : x));
+    setApproving(null);
   };
 
   return (
     <div className="social-view">
-      <div className="view-header">
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div className="social-platform-icon" style={{ background: config.bg, color: config.color, border: `1.5px solid ${config.color}33` }}>
-            <PlatformIcon />
+      {/* Page header */}
+      <div className="view-header" style={{ paddingBottom: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div className="social-platform-icon" style={{ background: config.bg, color: config.color, border: `1.5px solid ${config.color}30` }}>
+            <PlatformIcon size={22} />
           </div>
           <div>
             <h1>{config.label}</h1>
@@ -508,106 +479,83 @@ export default function SocialView({ platform, posts, setPosts }) {
         </div>
       </div>
 
-      <div className="brain-dump-section">
-        <div className="brain-dump-label">Brain Dump</div>
-        <textarea
-          className="brain-dump-area"
-          placeholder={`Jot down raw ideas for ${config.label} — no filter, just think out loud...`}
-          value={brainDump}
-          onChange={(e) => setBrainDump(e.target.value)}
-        />
-      </div>
+      {/* Two-column top section */}
+      <div className="sv-top-split">
+        {/* Left: Ideas */}
+        <div className="sv-ideas-pane">
+          <div className="sv-pane-label">Ideas</div>
+          <textarea
+            className="sv-ideas-area"
+            placeholder={`Dump your raw ideas for ${config.label} here — no filter, just think out loud…`}
+            value={ideas}
+            onChange={(e) => setIdeas(e.target.value)}
+          />
+        </div>
 
-      <div className="social-sections">
-        {/* ── Drafts ── */}
-        <section className="social-section">
-          <div className="section-heading">
-            <span className="section-dot" style={{ background: "#f59e0b" }} />
-            Drafts
-            <span className="section-count">{drafts.length}</span>
+        {/* Right: Drafts */}
+        <div className="sv-drafts-pane">
+          <div className="sv-pane-label" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span>Drafts <span className="sv-count">{drafts.length}</span></span>
+            {!showNewForm && (
+              <button className="sv-new-btn" style={{ borderColor: config.color, color: config.color }} onClick={() => setShowNewForm(true)}>
+                + New Post
+              </button>
+            )}
           </div>
 
-          {/* Inline new post form / button */}
-          {showNewForm ? (
-            <NewPostForm config={config} onSave={saveNewPost} onCancel={() => setShowNewForm(false)} />
-          ) : (
-            <button
-              className="new-post-inline-btn"
-              style={{ borderColor: config.color, color: config.color }}
-              onClick={() => setShowNewForm(true)}
-            >
-              <span className="npib-plus">+</span> New {config.label} Post
-            </button>
-          )}
-
-          <div className="post-list" style={{ marginTop: 12 }}>
+          <div className="sv-drafts-scroll">
+            {showNewForm && (
+              <NewPostForm config={config} onSave={saveNew} onCancel={() => setShowNewForm(false)} />
+            )}
             {drafts.length === 0 && !showNewForm && (
-              <div className="empty-state" style={{ padding: "16px 0" }}>
-                <span style={{ fontSize: 24 }}>✏️</span>
-                <p>No drafts yet — click the button above to start.</p>
+              <div className="sv-empty">
+                <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="currentColor" strokeWidth="1.2" opacity="0.3">
+                  <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <p>No drafts yet</p>
               </div>
             )}
             {drafts.map((post) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                config={config}
-                onUpdate={updatePost}
-                onDelete={deletePost}
-                onSchedule={setScheduling}
-                onPreview={setPreview}
-              />
+              <DraftCard key={post.id} post={post} config={config}
+                onUpdate={updatePost} onDelete={deletePost}
+                onPreview={setPreview} onApprove={setApproving} />
             ))}
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* ── Calendar ── */}
+      {/* Calendar */}
+      <div className="social-sections">
         <section className="social-section">
           <div className="section-heading">
-            <span className="section-dot" style={{ background: "#8b5cf6" }} />
+            <span className="section-dot" style={{ background: config.color }} />
             Scheduled
             <span className="section-count">{scheduled.length}</span>
           </div>
-          <PlatformCalendar
-            posts={posts}
-            config={config}
-            platform={platform}
-            onCreatePost={(post) => setPosts((p) => [...p, post])}
-            onPreviewPost={setPreview}
-          />
+          <PlatformCalendar posts={posts} config={config} platform={platform}
+            onCreatePost={(p) => setPosts((prev) => [...prev, p])}
+            onPreviewPost={setPreview} />
         </section>
 
-        {/* ── Analytics ── */}
         <section className="social-section">
           <div className="section-heading">
             <span className="section-dot" style={{ background: "#10b981" }} />
             Analytics
           </div>
           <div className="analytics-grid">
-            {["Impressions", "Reach", "Engagement Rate", "Link Clicks", "Followers Gained", "Top Post"].map((metric) => (
-              <div className="analytics-card" key={metric}>
-                <div className="analytics-label">{metric}</div>
+            {["Impressions","Reach","Engagement Rate","Link Clicks","Followers Gained","Top Post"].map((m) => (
+              <div className="analytics-card" key={m}>
+                <div className="analytics-label">{m}</div>
                 <div className="analytics-empty">—</div>
                 <div className="analytics-sub">No data yet</div>
               </div>
             ))}
           </div>
-          <div className="analytics-chart-placeholder">
-            <div className="analytics-chart-label">Performance over time</div>
-            <div className="analytics-chart-empty">
-              <span>📊</span>
-              <p>Connect your {config.label} account to see analytics</p>
-            </div>
-          </div>
         </section>
       </div>
 
-      {scheduling && (
-        <ScheduleModal post={scheduling} config={config} onConfirm={confirmSchedule} onClose={() => setScheduling(null)} />
-      )}
-      {preview && (
-        <FeedMockupModal post={preview} platform={platform} config={config} onClose={() => setPreview(null)} />
-      )}
+      {preview  && <FeedMockup post={preview}   platform={platform} config={config} onClose={() => setPreview(null)} />}
+      {approving && <ScheduleModal post={approving} config={config} onConfirm={confirmApprove} onClose={() => setApproving(null)} />}
     </div>
   );
 }
