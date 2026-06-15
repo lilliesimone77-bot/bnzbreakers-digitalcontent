@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import ContentModal from "./ContentModal";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
-import teamBanner from "../assets/team-banner.jpg";
+import teamBanner from "../assets/content-ops-banner.jpg";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
