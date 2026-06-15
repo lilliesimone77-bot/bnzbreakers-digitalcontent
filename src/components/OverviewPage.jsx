@@ -612,6 +612,74 @@ function StatsRow({ socialPosts }) {
   );
 }
 
+function ContentPipeline({ socialPosts }) {
+  const allPosts = ["instagram","tiktok","facebook","linkedin"].flatMap(p => socialPosts?.[p] || []);
+  const stages = [
+    { label: "IDEAS", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><path d="M9 21h6M10 17h4"/><path d="M12 3a7 7 0 0 1 4 12.7V17H8v-1.3A7 7 0 0 1 12 3z"/></svg>, count: allPosts.filter(p => p.status === "draft").length },
+    { label: "APPROVAL", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/></svg>, count: allPosts.filter(p => p.status === "awaiting_approval").length },
+    { label: "SCHEDULED", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>, count: allPosts.filter(p => p.status === "scheduled").length },
+    { label: "PUBLISHED", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>, count: allPosts.filter(p => p.status === "posted").length },
+  ];
+  const activeIdx = stages.findIndex(s => s.count > 0);
+  return (
+    <div className="cop-pipeline">
+      <div className="cop-pipeline-title">CONTENT PIPELINE</div>
+      <div className="cop-pipeline-stages">
+        {stages.map((s, i) => (
+          <div key={s.label} className="cop-pipeline-stage-wrap">
+            <div className={`cop-pipeline-stage ${i === activeIdx ? "cop-pipeline-active" : ""}`}>
+              <div className="cop-pipeline-icon">{s.icon}</div>
+              <div className="cop-pipeline-label">{s.label}</div>
+              <div className="cop-pipeline-count">{s.count}</div>
+            </div>
+            {i < stages.length - 1 && (
+              <div className="cop-pipeline-arrow">
+                <svg viewBox="0 0 24 6" width="32" height="10" fill="none"><path d="M0 3h20M16 0l4 3-4 3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SocialSnapshot({ socialPosts }) {
+  const platforms = [
+    { key: "instagram", label: "Instagram", color: "#E1306C" },
+    { key: "tiktok",    label: "TikTok",    color: "#fe2c55" },
+    { key: "facebook",  label: "Facebook",  color: "#1877F2" },
+    { key: "linkedin",  label: "LinkedIn",  color: "#0A66C2" },
+  ];
+  return (
+    <div className="cop-snapshot">
+      <div className="cop-snapshot-head">
+        <span className="cop-pipeline-title">SOCIAL PERFORMANCE SNAPSHOT</span>
+        <span className="cop-snapshot-period">Last 30 days</span>
+      </div>
+      <div className="cop-snapshot-table">
+        <div className="cop-snapshot-row cop-snapshot-header">
+          <span>Platform</span><span>Scheduled</span><span>Drafts</span><span>Total Posts</span>
+        </div>
+        {platforms.map(({ key, label, color }) => {
+          const posts = socialPosts?.[key] || [];
+          const Icon = PLATFORM_ICONS[key];
+          return (
+            <div key={key} className="cop-snapshot-row">
+              <span className="cop-snapshot-platform" style={{ color }}>
+                <Icon size={13} /> {label}
+              </span>
+              <span>{posts.filter(p => p.status === "scheduled").length}</span>
+              <span>{posts.filter(p => p.status === "draft" || p.status === "awaiting_approval").length}</span>
+              <span>{posts.length}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function NextPostCard({ socialPosts }) {
   const today = new Date().toISOString().split("T")[0];
   const upcoming = ["instagram","tiktok","facebook","linkedin"].flatMap(p =>
@@ -770,8 +838,8 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
   const delContent = (id) => { setContent((c) => c.filter((i) => i.id !== id)); setEditing(null); };
 
   return (
-    <div className="overview-page">
-      {/* ── Banner ── */}
+    <div className="overview-page cop-dark">
+      {/* ── Banner fading into dark bg ── */}
       <div className="cop-banner">
         <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
         <div className="cop-banner-overlay">
@@ -780,81 +848,85 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
           </div>
         </div>
+        <div className="cop-banner-fade" />
       </div>
 
-      {/* ── Next Post + Stats row ── */}
-      <div className="cop-mid-row">
-        <NextPostCard socialPosts={socialPosts} />
+      {/* ── 4 stat boxes full-width row ── */}
+      <div className="cop-stats-full">
         <StatsRow socialPosts={socialPosts} />
       </div>
 
-      {/* ── Calendar section ── */}
-      <div className="overview-calendar-section">
-        <div className="overview-cal-header">
-          <div>
-            <h1>Content Calendar</h1>
-            <p className="view-subtitle">All scheduled posts — click a date to view or create</p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div className="cal-legend" style={{ margin: 0, padding: 0 }}>
-              {["instagram", "tiktok", "facebook", "linkedin"].map((p) => {
-                const Icon = PLATFORM_ICONS[p];
-                return (
-                  <span key={p} className="cal-legend-item" style={{ color: PLATFORM_COLORS[p] }}>
-                    <Icon /> {PLATFORM_LABELS[p]}
-                  </span>
-                );
-              })}
+      {/* ── Pipeline + Next Post ── */}
+      <div className="cop-two-col">
+        <ContentPipeline socialPosts={socialPosts} />
+        <NextPostCard socialPosts={socialPosts} />
+      </div>
+
+      {/* ── Calendar + right panel ── */}
+      <div className="cop-two-col cop-cal-row">
+        {/* Calendar */}
+        <div className="cop-cal-panel">
+          <div className="cop-panel-head">
+            <div>
+              <div className="cop-pipeline-title">SEASON CONTENT CALENDAR</div>
+              <div className="cop-cal-legend">
+                {["instagram","tiktok","facebook","linkedin"].map(p => {
+                  const Icon = PLATFORM_ICONS[p];
+                  return (
+                    <span key={p} style={{ color: PLATFORM_COLORS[p], display:"flex", alignItems:"center", gap:3, fontSize:11 }}>
+                      <Icon size={11}/> {PLATFORM_LABELS[p]}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
             <div className="calendar-nav">
-              <button className="btn btn-ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))}>‹</button>
-              <span className="month-label">{monthLabel}</span>
-              <button className="btn btn-ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
+              <button className="cop-nav-btn" onClick={() => setViewDate(new Date(year, month - 1, 1))}>‹</button>
+              <span className="cop-month-label">{monthLabel}</span>
+              <button className="cop-nav-btn" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
             </div>
           </div>
-        </div>
-        <div className="calendar-grid overview-cal-grid">
-          {DAYS.map((d) => <div key={d} className="calendar-day-header">{d}</div>)}
-          {cells.map((day, i) => {
-            const items = day ? contentOnDay(day) : [];
-            const social = day ? socialOnDay(day) : [];
-            return (
-              <div
-                key={i}
-                className={`calendar-cell ${day ? "clickable-day" : "empty"} ${isToday(day) ? "today" : ""} ${social.length > 0 ? "has-social" : ""}`}
-                onClick={() => day && handleDayClick(day)}
-              >
-                {day && <span className="cell-day">{day}</span>}
-                <div className="cell-items">
-                  {items.map((item) => (
-                    <button
-                      key={item.id}
-                      className="cell-item"
-                      style={{ borderLeft: `3px solid ${TYPE_COLORS[item.type] || "#6b7280"}` }}
-                      onClick={(e) => { e.stopPropagation(); setEditing(item); }}
-                    >
-                      {item.title}
-                    </button>
-                  ))}
-                  {social.map(({ platform, post }) => {
-                    const Icon = PLATFORM_ICONS[platform];
-                    const color = PLATFORM_COLORS[platform];
-                    return (
-                      <div
-                        key={`${platform}-${post.id}`}
-                        className="cell-social-chip"
-                        style={{ borderLeft: `3px solid ${color}`, color, cursor: "pointer" }}
-                        onClick={(e) => { e.stopPropagation(); setCalPostAction({ post, platform }); }}
-                      >
-                        <span className="cell-social-icon"><Icon /></span>
-                        <span className="cell-social-title">{post.title || "Untitled"}</span>
-                      </div>
-                    );
-                  })}
+          <div className="calendar-grid cop-cal-grid">
+            {DAYS.map((d) => <div key={d} className="cop-day-header">{d}</div>)}
+            {cells.map((day, i) => {
+              const items = day ? contentOnDay(day) : [];
+              const social = day ? socialOnDay(day) : [];
+              return (
+                <div
+                  key={i}
+                  className={`cop-cell ${day ? "cop-cell-active" : "cop-cell-empty"} ${isToday(day) ? "cop-cell-today" : ""}`}
+                  onClick={() => day && handleDayClick(day)}
+                >
+                  {day && <span className="cop-cell-day">{day}</span>}
+                  <div className="cell-items">
+                    {items.map((item) => (
+                      <button key={item.id} className="cell-item" style={{ borderLeft: `3px solid ${TYPE_COLORS[item.type] || "#6b7280"}` }}
+                        onClick={(e) => { e.stopPropagation(); setEditing(item); }}>
+                        {item.title}
+                      </button>
+                    ))}
+                    {social.map(({ platform, post }) => {
+                      const Icon = PLATFORM_ICONS[platform];
+                      const color = PLATFORM_COLORS[platform];
+                      return (
+                        <div key={`${platform}-${post.id}`} className="cop-social-chip"
+                          style={{ borderLeft: `3px solid ${color}`, color }}
+                          onClick={(e) => { e.stopPropagation(); setCalPostAction({ post, platform }); }}>
+                          <span style={{ flexShrink:0 }}><Icon size={10}/></span>
+                          <span className="cop-chip-title">{post.title || "Untitled"}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: snapshot */}
+        <div className="cop-right-panel">
+          <SocialSnapshot socialPosts={socialPosts} />
         </div>
       </div>
 
