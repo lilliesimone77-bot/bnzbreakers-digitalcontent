@@ -238,48 +238,53 @@ function NewPostForm({ config, onSave, onCancel }) {
 /* ─── Draft post card ─── */
 function DraftCard({ post, config, onUpdate, onDelete, onPreview, onApprove }) {
   const [open, setOpen] = useState(false);
-
-  const statusColor = post.status === "awaiting_approval" ? "#f59e0b" : "#94a3b8";
   const isAwaiting = post.status === "awaiting_approval";
+
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`; })()
+    : null;
 
   return (
     <div className={`draft-card ${isAwaiting ? "draft-awaiting" : ""}`}>
       <div className="draft-card-top" onClick={() => setOpen((o) => !o)}>
         <div className="draft-card-left">
           <span className="draft-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
-          <span className="draft-title">{post.title || "Untitled"}</span>
+          <div className="draft-title-col">
+            <span className="draft-title">{post.title || "Untitled"}</span>
+            {dateLabel && (
+              <span className="draft-date-tag">
+                <svg viewBox="0 0 14 14" fill="none" width="10" height="10" stroke="currentColor" strokeWidth="1.4">
+                  <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4.5 1v2M9.5 1v2"/>
+                </svg>
+                {dateLabel}{post.scheduledTime && ` · ${post.scheduledTime}`}
+              </span>
+            )}
+            {!dateLabel && (
+              <span className="draft-date-tag draft-date-none">No date set</span>
+            )}
+          </div>
         </div>
         <div className="draft-card-actions" onClick={(e) => e.stopPropagation()}>
-          {/* Awaiting approval toggle */}
           <button
             className={`sv-action-btn ${isAwaiting ? "sv-action-amber" : ""}`}
-            title={isAwaiting ? "Pending approval…" : "Send for approval"}
             onClick={() => onUpdate(post.id, "status", isAwaiting ? "draft" : "awaiting_approval")}
           >
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
-              <circle cx="10" cy="10" r="8.5"/>
-              <path d="M6.5 10l2.5 2.5 4.5-4.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="10" cy="10" r="8.5"/><path d="M6.5 10l2.5 2.5 4.5-4.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             {isAwaiting ? "Pending" : "Approval"}
           </button>
-
-          {/* Approve (only when awaiting) */}
           {isAwaiting && (
-            <button className="sv-action-btn sv-action-green" title="Approve & schedule" onClick={() => onApprove(post)}>
-              ✓ Approve
-            </button>
+            <button className="sv-action-btn sv-action-green" onClick={() => onApprove(post)}>✓ Approve</button>
           )}
-
-          {/* Preview */}
           <button className="sv-icon-btn" title="Preview" onClick={() => onPreview(post)}>
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
-              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
-              <circle cx="10" cy="10" r="2.5"/>
+            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
+              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/>
             </svg>
           </button>
-
           <button className="sv-icon-btn sv-icon-del" title="Delete" onClick={() => onDelete(post.id)}>
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.6">
+            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
               <path d="M3 5h14M8 5V3h4v2M6 5l.8 12h6.4L14 5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </button>
@@ -289,9 +294,23 @@ function DraftCard({ post, config, onUpdate, onDelete, onPreview, onApprove }) {
 
       {open && (
         <div className="draft-card-body">
-          <input className="npf-input" value={post.title} placeholder="Title" onChange={(e) => onUpdate(post.id, "title", e.target.value)} />
-          <textarea className="npf-textarea" rows={3} value={post.caption} placeholder="Caption…" onChange={(e) => onUpdate(post.id, "caption", e.target.value)} />
+          <input className="npf-input" value={post.title} placeholder="Title"
+            onChange={(e) => onUpdate(post.id, "title", e.target.value)} />
+          <textarea className="npf-textarea" rows={3} value={post.caption} placeholder="Caption…"
+            onChange={(e) => onUpdate(post.id, "caption", e.target.value)} />
           <ImageDropZone images={post.images || []} onImagesChange={(imgs) => onUpdate(post.id, "images", imgs)} />
+          <div className="draft-date-row">
+            <div className="draft-date-field">
+              <label className="draft-date-label">Requested post date</label>
+              <input className="npf-mini" type="date" value={post.scheduledDate || ""}
+                onChange={(e) => onUpdate(post.id, "scheduledDate", e.target.value)} />
+            </div>
+            <div className="draft-date-field">
+              <label className="draft-date-label">Time</label>
+              <input className="npf-mini" type="time" value={post.scheduledTime || ""}
+                onChange={(e) => onUpdate(post.id, "scheduledTime", e.target.value)} />
+            </div>
+          </div>
         </div>
       )}
     </div>

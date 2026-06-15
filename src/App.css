@@ -1749,6 +1749,12 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 }
 .draft-card-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .draft-chevron { font-size: 10px; color: var(--text-muted); margin-left: 2px; }
+.draft-title-col { display: flex; flex-direction: column; gap: 2px; }
+.draft-date-tag { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-muted); }
+.draft-date-none { font-style: italic; opacity: 0.5; }
+.draft-date-row { display: flex; gap: 8px; margin-top: 8px; }
+.draft-date-field { display: flex; flex-direction: column; gap: 3px; }
+.draft-date-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
 .draft-card-body { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 
 /* Draft action buttons */
