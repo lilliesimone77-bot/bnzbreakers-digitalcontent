@@ -771,22 +771,21 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
 
   return (
     <div className="overview-page">
-      {/* ── Banner + Stats ── */}
-      <div className="cop-top-row">
-        <div className="cop-banner">
-          <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
-          <div className="cop-banner-overlay">
-            <div className="cop-banner-text">
-              <div className="cop-banner-title">CONTENT OPERATIONS</div>
-              <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
-            </div>
+      {/* ── Banner ── */}
+      <div className="cop-banner">
+        <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
+        <div className="cop-banner-overlay">
+          <div className="cop-banner-text">
+            <div className="cop-banner-title">CONTENT OPERATIONS</div>
+            <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
           </div>
         </div>
-        <StatsRow socialPosts={socialPosts} />
       </div>
 
+      {/* ── Next Post + Stats row ── */}
       <div className="cop-mid-row">
         <NextPostCard socialPosts={socialPosts} />
+        <StatsRow socialPosts={socialPosts} />
       </div>
 
       {/* ── Calendar section ── */}
