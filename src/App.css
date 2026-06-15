@@ -773,6 +773,31 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .cop-stat-value { font-size: 32px; font-weight: 700; color: #fff; line-height: 1; }
 .cop-stat-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.55); letter-spacing: 0.8px; white-space: pre-line; line-height: 1.4; margin-top: 4px; }
 
+/* ── Next Post + Heat Map row ── */
+.cop-mid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 28px 0; }
+.cop-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: rgba(255,255,255,0.45); margin-bottom: 14px; }
+
+.cop-next-post { background: #0f1f3d; border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.07); }
+.cop-next-empty { color: rgba(255,255,255,0.35); font-size: 13px; font-style: italic; }
+.cop-next-inner { display: flex; gap: 14px; align-items: flex-start; }
+.cop-next-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.cop-next-thumb-empty { width: 80px; height: 80px; border-radius: 8px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cop-next-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cop-next-platform { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; }
+.cop-next-title { font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; text-transform: uppercase; }
+.cop-next-meta { display: flex; flex-direction: column; gap: 3px; }
+.cop-next-meta span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: rgba(255,255,255,0.5); }
+.cop-next-ready { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #10b981; letter-spacing: 0.5px; margin-top: 4px; }
+
+.cop-heatmap { background: #0f1f3d; border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.07); }
+.cop-heatmap-bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; padding-top: 20px; }
+.cop-heatmap-col { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 4px; }
+.cop-heatmap-count { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); }
+.cop-heatmap-bar-wrap { display: flex; align-items: flex-end; flex: 1; width: 100%; }
+.cop-heatmap-bar { width: 100%; background: #3b6fd4; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s; }
+.cop-heatmap-day { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.4); letter-spacing: 0.5px; }
+.cop-heatmap-sub { text-align: center; font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 8px; }
+
 .overview-calendar-section { padding: 28px 28px 0; }
 
 .overview-cal-header {

@@ -611,6 +611,111 @@ function StatsRow({ socialPosts }) {
   );
 }
 
+function NextPostCard({ socialPosts }) {
+  const today = new Date().toISOString().split("T")[0];
+  const upcoming = ["instagram","tiktok","facebook","linkedin"].flatMap(p =>
+    (socialPosts?.[p] || [])
+      .filter(post => post.status === "scheduled" && post.scheduledDate >= today)
+      .map(post => ({ ...post, _platform: p }))
+  ).sort((a, b) => (a.scheduledDate + (a.scheduledTime||"00:00")).localeCompare(b.scheduledDate + (b.scheduledTime||"00:00")));
+
+  const next = upcoming[0] || null;
+
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmtDate = (ds) => {
+    const d = new Date(ds + "T12:00");
+    return `${d.toLocaleDateString("en-NZ",{weekday:"short"})}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  };
+
+  const platformLabel = { instagram:"Instagram", tiktok:"TikTok", facebook:"Facebook", linkedin:"LinkedIn" };
+  const platformColor = { instagram:"#E1306C", tiktok:"#fe2c55", facebook:"#1877F2", linkedin:"#0A66C2" };
+
+  return (
+    <div className="cop-next-post">
+      <div className="cop-section-label">NEXT POST</div>
+      {!next ? (
+        <div className="cop-next-empty">No upcoming scheduled posts</div>
+      ) : (
+        <div className="cop-next-inner">
+          {next.images && next.images.length > 0 ? (
+            <img src={next.images[0].url} alt="" className="cop-next-thumb" />
+          ) : (
+            <div className="cop-next-thumb cop-next-thumb-empty">
+              <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="rgba(255,255,255,0.3)"/><polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+          )}
+          <div className="cop-next-info">
+            <div className="cop-next-platform" style={{ color: platformColor[next._platform] }}>
+              {platformLabel[next._platform].toUpperCase()} · {next.type?.toUpperCase()}
+            </div>
+            <div className="cop-next-title">{next.title || "Untitled"}</div>
+            {next.scheduledDate && (
+              <div className="cop-next-meta">
+                <span>
+                  <svg viewBox="0 0 16 16" fill="none" width="11" height="11" stroke="currentColor" strokeWidth="1.4">
+                    <rect x="1" y="2" width="14" height="13" rx="2"/><path d="M1 6h14M4.5 1v2M11.5 1v2"/>
+                  </svg>
+                  {fmtDate(next.scheduledDate)}
+                </span>
+                {next.scheduledTime && (
+                  <span>
+                    <svg viewBox="0 0 16 16" fill="none" width="11" height="11" stroke="currentColor" strokeWidth="1.4">
+                      <circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 2" strokeLinecap="round"/>
+                    </svg>
+                    {next.scheduledTime} NZT
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="cop-next-ready">
+              <svg viewBox="0 0 16 16" fill="none" width="13" height="13">
+                <circle cx="8" cy="8" r="7" fill="#10b981"/><path d="M5 8l2.5 2.5 4-4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              READY TO PUBLISH
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ContentHeatMap({ socialPosts }) {
+  const dayNames = ["MON","TUE","WED","THU","FRI","SAT","SUN"];
+  const counts = [0,0,0,0,0,0,0];
+  ["instagram","tiktok","facebook","linkedin"].forEach(p => {
+    (socialPosts?.[p] || []).filter(post => post.status === "scheduled" && post.scheduledDate).forEach(post => {
+      const d = new Date(post.scheduledDate + "T12:00");
+      const day = (d.getDay() + 6) % 7;
+      counts[day]++;
+    });
+  });
+  const max = Math.max(...counts, 1);
+
+  return (
+    <div className="cop-heatmap">
+      <div className="cop-section-label">CONTENT HEAT MAP</div>
+      <div className="cop-heatmap-bars">
+        {counts.map((count, i) => (
+          <div key={i} className="cop-heatmap-col">
+            {count > 0 && <div className="cop-heatmap-count">{count}</div>}
+            <div className="cop-heatmap-bar-wrap">
+              <div
+                className="cop-heatmap-bar"
+                style={{ height: `${Math.max((count / max) * 80, count > 0 ? 12 : 4)}px` }}
+              />
+            </div>
+            <div className="cop-heatmap-day">{dayNames[i]}</div>
+          </div>
+        ))}
+      </div>
+      <div className="cop-heatmap-sub">Posts Scheduled</div>
+    </div>
+  );
+}
+
 export default function OverviewPage({ content, setContent, socialPosts, updatePlatformPosts }) {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -666,6 +771,10 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
   return (
     <div className="overview-page">
       <StatsRow socialPosts={socialPosts} />
+      <div className="cop-mid-row">
+        <NextPostCard socialPosts={socialPosts} />
+        <ContentHeatMap socialPosts={socialPosts} />
+      </div>
       {/* ── Calendar section ── */}
       <div className="overview-calendar-section">
         <div className="overview-cal-header">
