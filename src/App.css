@@ -1082,3 +1082,52 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 }
 
 .cp-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+
+/* ─── Platform page calendar ─── */
+.sv-cal-wrap { margin-top: 8px; }
+
+.sv-cal-nav {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sv-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sv-cal-day-header {
+  background: var(--surface2);
+  text-align: center; padding: 8px 4px;
+  font-size: 11px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+.sv-cal-day-header:last-child { border-right: none; }
+
+.sv-cal-cell {
+  min-height: 80px; padding: 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.sv-cal-cell:nth-child(7n) { border-right: none; }
+
+.sv-cal-empty { background: var(--surface2); }
+.sv-cal-clickable { cursor: pointer; background: var(--surface); transition: background 0.15s; }
+.sv-cal-clickable:hover { background: rgba(56,189,248,0.04); }
+.sv-cal-today { background: rgba(56,189,248,0.07) !important; }
+.sv-cal-today .sv-cal-num { color: #0284c7; font-weight: 700; }
+
+.sv-cal-num { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+.sv-cal-chips { display: flex; flex-direction: column; gap: 2px; }
+.sv-cal-chip {
+  font-size: 10px; padding: 2px 5px; border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 500;
+}
