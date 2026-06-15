@@ -1,5 +1,32 @@
 import teamBanner from "../assets/team-banner.jpg";
 
+const TEAM_WEBSITES = {
+  "Illawarra Hawks":              "https://www.illawarrahawks.com.au",
+  "Brisbane Bullets":             "https://www.brisbanebullets.com.au",
+  "Perth Wildcats":               "https://www.perthwildcats.com.au",
+  "Cairns Taipans":               "https://www.cairnstaipans.com.au",
+  "Adelaide 36ers":               "https://www.36ers.com.au",
+  "Sydney Kings":                 "https://www.sydneykings.com.au",
+  "Tasmania Jackjumpers":         "https://www.jackjumpers.com.au",
+  "Melbourne United":             "https://www.melbourneunited.com.au",
+  "South East Melbourne Phoenix": "https://www.semphoenix.com.au",
+};
+
+const VENUE_MAPS = {
+  "Spark Arena":                   "https://maps.google.com/?q=Spark+Arena,+Mahuhu+Crescent,+Auckland",
+  "Pat Rafter Arena":              "https://maps.google.com/?q=Pat+Rafter+Arena,+Brisbane",
+  "RAC Arena":                     "https://maps.google.com/?q=RAC+Arena,+Perth",
+  "Adelaide Entertainment Centre": "https://maps.google.com/?q=Adelaide+Entertainment+Centre,+Adelaide",
+  "AIS Arena":                     "https://maps.google.com/?q=AIS+Arena,+Canberra",
+  "MyState Bank Arena":            "https://maps.google.com/?q=MyState+Bank+Arena,+Hobart",
+  "Cairns Convention Centre":      "https://maps.google.com/?q=Cairns+Convention+Centre,+Cairns",
+  "John Cain Arena":               "https://maps.google.com/?q=John+Cain+Arena,+Melbourne",
+  "Silverdome":                    "https://maps.google.com/?q=Silverdome,+Launceston",
+  "Qudos Bank Arena":              "https://maps.google.com/?q=Qudos+Bank+Arena,+Sydney",
+  "WIN Entertainment Centre":      "https://maps.google.com/?q=WIN+Entertainment+Centre,+Wollongong",
+  "State Basketball Centre":       "https://maps.google.com/?q=State+Basketball+Centre,+Melbourne",
+};
+
 const TEAM_LOGOS = {
   "Illawarra Hawks":              "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/66963031319e79df0e0aabfa_illawarra-hawks.svg",
   "Brisbane Bullets":             "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/682d365dad86edd44a233e1a_64a8b4ac0460ecc653ba08eb_Brisbane%20Bullets_POS.svg",
@@ -162,10 +189,20 @@ export default function HomePage() {
                       {TEAM_LOGOS[game.opponent] && (
                         <img src={TEAM_LOGOS[game.opponent]} alt={game.opponent} className="team-logo" />
                       )}
-                      {game.opponent}
+                      {TEAM_WEBSITES[game.opponent] ? (
+                        <a href={TEAM_WEBSITES[game.opponent]} target="_blank" rel="noopener noreferrer" className="team-link">
+                          {game.opponent}
+                        </a>
+                      ) : game.opponent}
                     </div>
                   </td>
-                  <td className="venue-cell">{game.venue}</td>
+                  <td className="venue-cell">
+                    {VENUE_MAPS[game.venue] ? (
+                      <a href={VENUE_MAPS[game.venue]} target="_blank" rel="noopener noreferrer" className="venue-link">
+                        {game.venue}
+                      </a>
+                    ) : game.venue}
+                  </td>
                   <td>{game.time}</td>
                 </tr>
               ))}
