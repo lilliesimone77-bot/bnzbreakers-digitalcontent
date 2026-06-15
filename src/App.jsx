@@ -21,7 +21,7 @@ export default function App() {
       <Sidebar view={view} setView={setView} />
       <main className="main">
         {view === "home" && <HomePage />}
-        {view === "kanban" && <OverviewPage content={content} setContent={setContent} socialPosts={socialPosts} />}
+        {view === "kanban" && <OverviewPage content={content} setContent={setContent} socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />}
         {view === "backlog" && <BacklogView content={content} setContent={setContent} />}
         {view === "team" && <TeamView content={content} />}
         {["instagram", "tiktok", "facebook", "linkedin"].includes(view) && (

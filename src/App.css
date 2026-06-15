@@ -1020,3 +1020,65 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   text-align: center; padding: 32px 0;
   letter-spacing: 1px;
 }
+
+/* ─── Calendar day click ─── */
+.clickable-day { cursor: pointer; }
+.clickable-day:hover { background: rgba(56,189,248,0.05); }
+
+/* ─── Create Post form (inside day modal) ─── */
+.cp-trigger-btn {
+  width: 100%; padding: 12px;
+  border: 1.5px dashed var(--border); border-radius: 8px;
+  background: transparent; color: var(--text-muted);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.cp-trigger-btn:hover { border-color: #0284c7; color: #0284c7; }
+
+.cp-form {
+  border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface2);
+}
+.cp-form-title { font-size: 14px; font-weight: 700; color: var(--text); }
+
+.cp-field { display: flex; flex-direction: column; gap: 6px; }
+
+.cp-platform-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.cp-platform-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.cp-platform-btn:hover { border-color: #94a3b8; color: var(--text); }
+.cp-platform-btn.active { font-weight: 600; }
+
+.cp-status-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.cp-status-btn {
+  padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.cp-status-btn:hover { border-color: #94a3b8; color: var(--text); }
+.cp-status-btn.active { font-weight: 600; }
+
+.cp-drop {
+  border: 1.5px dashed var(--border); border-radius: 8px;
+  padding: 20px; text-align: center; cursor: pointer;
+  font-size: 13px; color: var(--text-muted);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.cp-drop:hover, .cp-drop-over { border-color: #0284c7; color: #0284c7; background: rgba(2,132,199,0.03); }
+
+.cp-img-previews { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cp-img-thumb-wrap { position: relative; }
+.cp-img-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; display: block; border: 1px solid var(--border); }
+.cp-img-remove {
+  position: absolute; top: -5px; right: -5px;
+  background: #ef4444; color: white; border: none; border-radius: 50%;
+  width: 16px; height: 16px; font-size: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.cp-form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
