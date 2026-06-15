@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api *)",
+      "Bash(sips --cropToHeightWidth 900 900 --cropOffset 0 0 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "Bash(sips --resampleWidth 800 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /tmp/logo-preview.png)",
+      "Bash(sips --cropToHeightWidth 350 830 --cropOffset 0 1270 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "Bash(sips --cropToHeightWidth 400 900 --cropOffset 0 900 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "Bash(sips --cropToHeightWidth 360 880 --cropOffset 0 1150 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "Bash(sips --cropToHeightWidth 300 750 --cropOffset 0 1050 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "Bash(sips --cropToHeightWidth 240 750 --cropOffset 0 1050 /Users/lilystewart/breakers-hub/src/assets/bnz-breakers-logo.png --out /Users/lilystewart/breakers-hub/src/assets/bnz-stars.png)",
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "WebFetch(domain:www.nzbreakers.basketball)",
+      "WebFetch(domain:www.nbl.com.au)",
+      "mcp__Claude_Preview__preview_start"
+    ]
+  }
+}
