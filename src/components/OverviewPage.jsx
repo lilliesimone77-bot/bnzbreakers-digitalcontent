@@ -289,7 +289,7 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
       <div className="overview-calendar-section">
         <div className="overview-cal-header">
           <div>
-            <h1>Overview</h1>
+            <h1>Content Calendar</h1>
             <p className="view-subtitle">All scheduled posts — click a date to view or create</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
