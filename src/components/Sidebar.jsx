@@ -50,6 +50,38 @@ const PlayersIcon = () => (
   </svg>
 );
 
+const MessagesIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>
+);
+
+const SponsorIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+  </svg>
+);
+
+const CampaignsIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2"/>
+    <path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
+const ContentIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2"/>
+    <path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  </svg>
+);
+
 const TeamIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
     <circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="2"/>
@@ -116,10 +148,16 @@ export default function Sidebar({ view, setView }) {
         {navBtn("facebook",  "Facebook",  FacebookIcon,  "#1877F2")}
         {navBtn("linkedin",  "LinkedIn",  LinkedInIcon,  "#0A66C2")}
 
+        <div className="nav-section-label">Sponsors</div>
+        {navBtn("sponsor-campaigns", "Campaigns", CampaignsIcon)}
+        {navBtn("sponsor-content",   "Content",   ContentIcon)}
+        {navBtn("sponsor-calendar",  "Calendar",  CalendarIcon)}
+
         <div className="nav-section-label">Processes</div>
-        {navBtn("ideation", "Ideation", IdeationIcon)}
-        {navBtn("todo",     "To Do",    TodoIcon)}
-        {navBtn("insights", "Insights", InsightsIcon)}
+        {navBtn("ideation",  "Ideation", IdeationIcon)}
+        {navBtn("todo",      "To Do",    TodoIcon)}
+        {navBtn("messages",  "Messages", MessagesIcon)}
+        {navBtn("insights",  "Insights", InsightsIcon)}
       </nav>
 
       <div className="sidebar-footer">
