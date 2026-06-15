@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import OverviewPage from "./components/OverviewPage";
@@ -14,7 +14,17 @@ import "./App.css";
 export default function App() {
   const [view, setView] = useState("home");
   const [content, setContent] = useState(initialContent);
-  const [socialPosts, setSocialPosts] = useState(initialSocialPosts);
+  const [socialPosts, setSocialPosts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("breakers-social-posts");
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return initialSocialPosts;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("breakers-social-posts", JSON.stringify(socialPosts));
+  }, [socialPosts]);
 
   const updatePlatformPosts = (platform, updater) =>
     setSocialPosts((prev) => ({ ...prev, [platform]: typeof updater === "function" ? updater(prev[platform]) : updater }));
