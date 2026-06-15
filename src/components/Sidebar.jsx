@@ -31,6 +31,14 @@ const InsightsIcon = () => (
   </svg>
 );
 
+const PlayersIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+    <circle cx="12" cy="7" r="3" stroke="currentColor" strokeWidth="2"/>
+    <path d="M5 20c0-3.31 3.13-6 7-6s7 2.69 7 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M9 10l-1 2M15 10l1 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
 const TeamIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
     <circle cx="9" cy="7" r="3" stroke="currentColor" strokeWidth="2"/>
@@ -99,6 +107,7 @@ export default function Sidebar({ view, setView }) {
         <div className="nav-section-label">Processes</div>
         {navBtn("ideation", "Ideation", IdeationIcon)}
         {navBtn("insights", "Insights", InsightsIcon)}
+        {navBtn("players",  "Players",  PlayersIcon)}
       </nav>
 
       <div className="sidebar-footer">
