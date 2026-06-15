@@ -1557,3 +1557,132 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 }
 .post-type-btn:hover { border-color: #6366f1; color: #6366f1; }
 .post-type-btn.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+
+/* ─── Inline new post button ─── */
+.new-post-inline-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 12px 16px;
+  border: 2px dashed; border-radius: 10px;
+  background: transparent; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+  opacity: 0.75;
+}
+.new-post-inline-btn:hover { opacity: 1; background: rgba(0,0,0,0.03); }
+.npib-plus { font-size: 20px; line-height: 1; }
+
+/* ─── New post inline form ─── */
+.new-post-form {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+.npf-type-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.npf-type-btn {
+  padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text-muted);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.npf-type-btn:hover { border-color: var(--text-muted); color: var(--text); }
+.npf-type-btn.active { font-weight: 700; }
+.npf-field { display: flex; flex-direction: column; gap: 5px; }
+.npf-schedule-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.npf-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 4px; }
+
+/* ─── Calendar chip clickable ─── */
+.sv-cal-chip-clickable { cursor: pointer; transition: opacity 0.15s; }
+.sv-cal-chip-clickable:hover { opacity: 0.75; }
+.sv-cal-add-hint {
+  color: var(--border); font-size: 18px; font-weight: 300;
+  text-align: center; line-height: 1; margin-top: 2px;
+  opacity: 0;
+}
+.sv-cal-clickable:hover .sv-cal-add-hint { opacity: 1; }
+
+/* ─── Feed mockup modal ─── */
+.feed-mockup-wrap {
+  background: var(--surface);
+  border-radius: 16px;
+  width: 400px; max-width: 95vw;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.feed-mockup-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.feed-mockup-phone {
+  background: #f5f5f5;
+  padding: 20px; display: flex; justify-content: center;
+}
+.feed-mockup-screen {
+  background: #fff;
+  border-radius: 12px;
+  width: 320px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.mockup-post-card { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+.mockup-post-head {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 12px;
+}
+.mockup-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, #001a3a, #002d6e);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.mockup-account-info { flex: 1; min-width: 0; }
+.mockup-username { font-size: 13px; font-weight: 700; color: #000; }
+.mockup-subtext { font-size: 11px; color: #8e8e8e; }
+.mockup-follow-btn {
+  font-size: 12px; font-weight: 700; color: #0095f6;
+  background: none; border: none; cursor: pointer; padding: 0;
+}
+.mockup-more { font-size: 14px; color: #8e8e8e; letter-spacing: 1px; padding: 0 4px; }
+
+.mockup-media {
+  width: 100%; aspect-ratio: 1;
+  background: #efefef;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; overflow: hidden;
+  position: relative;
+}
+.mockup-media-empty { color: #bbb; }
+.mockup-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mockup-carousel-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(0,0,0,0.6); color: #fff;
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px;
+}
+
+.mockup-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px 4px;
+}
+.mockup-action-left { display: flex; gap: 14px; }
+.mockup-action-icon { font-size: 22px; cursor: pointer; }
+
+.mockup-fb-actions {
+  display: flex; gap: 0; border-top: 1px solid #efefef; border-bottom: 1px solid #efefef;
+  padding: 6px 0; margin: 4px 0;
+}
+.mockup-fb-actions span {
+  flex: 1; text-align: center; font-size: 12px; font-weight: 600;
+  color: #65676b; padding: 6px; cursor: pointer;
+}
+
+.mockup-caption-wrap { padding: 4px 12px 14px; }
+.mockup-likes { font-size: 12px; font-weight: 700; color: #000; display: block; margin-bottom: 4px; }
+.mockup-caption { font-size: 13px; color: #000; line-height: 1.4; }
+.mockup-caption-user { font-weight: 700; }
+.mockup-type-tag { font-size: 12px; color: #00376b; margin-top: 4px; }
+
+.feed-mockup-meta {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 3px;
+  font-size: 13px; color: var(--text-muted);
+}
+.feed-mockup-meta strong { color: var(--text); font-size: 14px; }
