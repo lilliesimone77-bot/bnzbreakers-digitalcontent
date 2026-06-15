@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import ContentModal from "./ContentModal";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
+import teamBanner from "../assets/team-banner.jpg";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -770,11 +771,22 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
 
   return (
     <div className="overview-page">
-      <StatsRow socialPosts={socialPosts} />
+      {/* ── Banner ── */}
+      <div className="cop-banner">
+        <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
+        <div className="cop-banner-overlay">
+          <div className="cop-banner-text">
+            <div className="cop-banner-title">CONTENT OPERATIONS</div>
+            <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
+          </div>
+        </div>
+      </div>
+
       <div className="cop-mid-row">
         <NextPostCard socialPosts={socialPosts} />
         <ContentHeatMap socialPosts={socialPosts} />
       </div>
+
       {/* ── Calendar section ── */}
       <div className="overview-calendar-section">
         <div className="overview-cal-header">
@@ -800,6 +812,7 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             </div>
           </div>
         </div>
+        <StatsRow socialPosts={socialPosts} />
 
         <div className="calendar-grid overview-cal-grid">
           {DAYS.map((d) => <div key={d} className="calendar-day-header">{d}</div>)}
