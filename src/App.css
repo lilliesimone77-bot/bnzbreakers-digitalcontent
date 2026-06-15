@@ -878,21 +878,28 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .platform-post-badge.draft { background: rgba(245,158,11,0.12); color: #d97706; }
 
 /* ─── Brain Dump Canvas ─── */
-.bd-canvas {
+.bd-outer {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  background: #ffffff;
+  height: 100vh;
   overflow: auto;
+  background: #ffffff;
   cursor: crosshair;
 }
-.bd-canvas-dragging { cursor: grabbing; user-select: none; }
+
+.bd-inner {
+  position: absolute;
+  top: 0; left: 0;
+  background: #ffffff;
+  cursor: crosshair;
+}
+.bd-dragging-active { cursor: grabbing !important; user-select: none; }
 
 .bd-canvas-watermark {
-  position: fixed;
-  top: 50%;
-  left: calc(50% + 115px);
-  transform: translate(-50%, -50%) rotate(-4deg);
+  position: absolute;
+  top: 400px;
+  left: 700px;
+  transform: rotate(-4deg);
   width: 300px;
   height: 148px;
   opacity: 0.13;
@@ -900,35 +907,51 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   user-select: none;
 }
 
+.bd-zoom-indicator {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  pointer-events: none;
+  letter-spacing: 0.3px;
+  font-family: "Montserrat", sans-serif;
+}
+
 /* Canvas items */
 .bd-node {
   position: absolute;
-  cursor: default;
   z-index: 1;
 }
-.bd-node:hover { z-index: 10; }
-.bd-node:hover .bd-node-delete { opacity: 1; }
-.bd-node:hover .bd-node-handle { opacity: 1; }
-.bd-dragging { z-index: 100; opacity: 0.85; }
+.bd-node:hover,
+.bd-active { z-index: 10; }
+.bd-node:hover .bd-node-delete,
+.bd-active .bd-node-delete { opacity: 1; }
+.bd-node:hover .bd-node-handle,
+.bd-active .bd-node-handle { opacity: 1; }
+.bd-node:hover .bd-resize-handle,
+.bd-active .bd-resize-handle { opacity: 1; }
 
+/* Move handle (top strip) */
 .bd-node-handle {
   position: absolute;
-  top: -10px; left: 0; right: 0;
-  height: 10px;
+  top: -12px; left: 0; right: 0;
+  height: 12px;
   cursor: grab;
   opacity: 0;
   transition: opacity 0.15s;
+  display: flex; align-items: center; justify-content: center;
 }
 .bd-node-handle::after {
-  content: "⠿";
-  position: absolute;
-  left: 50%; top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 10px;
-  color: #aaa;
-  line-height: 1;
+  content: "· · · · ·";
+  font-size: 9px; color: #bbb; letter-spacing: 2px;
 }
 
+/* Delete button */
 .bd-node-delete {
   position: absolute;
   top: -8px; right: -8px;
@@ -938,9 +961,23 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   font-size: 9px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   opacity: 0; transition: opacity 0.15s;
-  z-index: 20;
-  line-height: 1;
+  z-index: 20; line-height: 1;
 }
+
+/* Resize handle (bottom-right corner) */
+.bd-resize-handle {
+  position: absolute;
+  bottom: -6px; right: -6px;
+  width: 14px; height: 14px;
+  background: #fff;
+  border: 2px solid #aaa;
+  border-radius: 3px;
+  cursor: nwse-resize;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 20;
+}
+.bd-resize-handle:hover { border-color: #555; }
 
 /* Text node */
 .bd-text-node { min-width: 80px; }
@@ -949,33 +986,32 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
   border: none;
   outline: none;
   font-family: "Caveat", cursive;
-  font-size: 22px;
   color: #1a1a1a;
   resize: none;
   cursor: text;
-  min-width: 120px;
   min-height: 30px;
   line-height: 1.4;
   padding: 2px 4px;
   overflow: hidden;
   display: block;
+  width: 100%;
 }
 .bd-text-area::placeholder { color: #ccc; }
-.bd-text-area:focus { outline: none; border-bottom: 1px dashed #ddd; }
+.bd-text-node:hover .bd-text-area,
+.bd-active .bd-text-area { border-bottom: 1px dashed #ddd; }
 
 /* Media nodes */
 .bd-media-node { cursor: grab; }
 .bd-media-node:active { cursor: grabbing; }
 .bd-media-img {
-  max-width: 280px; max-height: 280px;
   display: block; border-radius: 4px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.12);
-  pointer-events: none;
+  pointer-events: none; width: 100%;
 }
 .bd-media-video {
-  max-width: 320px;
   display: block; border-radius: 4px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  width: 100%;
 }
 
 /* ─── Calendar day click ─── */
