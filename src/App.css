@@ -891,17 +891,13 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .bd-canvas-watermark {
   position: fixed;
   top: 50%;
-  left: calc(50% + 115px); /* offset for sidebar */
-  transform: translate(-50%, -50%);
-  font-family: "Caveat", cursive;
-  font-size: 110px;
-  font-weight: 700;
-  color: #000;
-  opacity: 0.045;
+  left: calc(50% + 115px);
+  transform: translate(-50%, -50%) rotate(-4deg);
+  width: 300px;
+  height: 148px;
+  opacity: 0.13;
   pointer-events: none;
   user-select: none;
-  white-space: nowrap;
-  letter-spacing: -2px;
 }
 
 /* Canvas items */

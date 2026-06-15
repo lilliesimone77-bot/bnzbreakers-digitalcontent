@@ -119,7 +119,24 @@ export default function BacklogView() {
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
     >
-      <div className="bd-canvas-watermark">Brain Dump</div>
+      <svg className="bd-canvas-watermark" viewBox="0 0 300 148" xmlns="http://www.w3.org/2000/svg">
+        {/* outer rough circle stroke */}
+        <path
+          d="M 44,74 C 38,12 122,-4 150,3 C 182,-2 268,16 264,74 C 270,136 182,152 150,148 C 112,154 36,132 44,74"
+          fill="none" stroke="#000" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"
+        />
+        {/* inner wobbly second stroke for hand-drawn feel */}
+        <path
+          d="M 48,70 C 44,14 120,2 152,7 C 184,2 264,20 262,76 C 266,134 180,150 150,146 C 116,152 40,130 48,70"
+          fill="none" stroke="#000" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" opacity="0.45"
+        />
+        <text
+          x="152" y="76"
+          textAnchor="middle" dominantBaseline="middle"
+          fontFamily="Caveat, cursive" fontSize="42" fontWeight="700"
+          fontStyle="italic" fill="#000" letterSpacing="-0.5"
+        >Brain Dump</text>
+      </svg>
 
       {items.map((item) => {
         const dragging = drag?.id === item.id;
