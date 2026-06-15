@@ -612,6 +612,83 @@ function StatsRow({ socialPosts }) {
   );
 }
 
+function UpcomingPosts({ socialPosts }) {
+  const today = new Date().toISOString().split("T")[0];
+  const upcoming = ["instagram","tiktok","facebook","linkedin"].flatMap(p =>
+    (socialPosts?.[p] || [])
+      .filter(post => post.status === "scheduled" && post.scheduledDate >= today)
+      .map(post => ({ ...post, _platform: p }))
+  ).sort((a, b) =>
+    (a.scheduledDate + (a.scheduledTime||"00:00")).localeCompare(b.scheduledDate + (b.scheduledTime||"00:00"))
+  ).slice(0, 3);
+
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmtDate = (ds) => {
+    const d = new Date(ds + "T12:00");
+    return `${d.toLocaleDateString("en-NZ",{weekday:"short"})}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  };
+  const platformLabel = { instagram:"Instagram", tiktok:"TikTok", facebook:"Facebook", linkedin:"LinkedIn" };
+  const platformColor = { instagram:"#E1306C", tiktok:"#fe2c55", facebook:"#1877F2", linkedin:"#0A66C2" };
+  const platformLogos = { instagram: "instagram-logo.png", tiktok: "tiktok-logo.png", facebook: "facebook-logo.png", linkedin: "linkedin-logo.png" };
+
+  return (
+    <div className="cop-upcoming-row">
+      <div className="cop-upcoming-label">UPCOMING POSTS</div>
+      <div className="cop-upcoming-cards">
+        {upcoming.length === 0 && (
+          <div className="cop-upcoming-empty">No upcoming scheduled posts</div>
+        )}
+        {upcoming.map((post, i) => (
+          <div key={`${post._platform}-${post.id}`} className="cop-upcoming-card">
+            <div className="cop-upcoming-card-top">
+              {post.images && post.images.length > 0 ? (
+                <img src={post.images[0].url} alt="" className="cop-upcoming-thumb" />
+              ) : (
+                <div className="cop-upcoming-thumb cop-upcoming-thumb-empty">
+                  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="#d1d5db" strokeWidth="1.2">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5" fill="#d1d5db"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </div>
+              )}
+              <div className="cop-upcoming-info">
+                <div className="cop-upcoming-platform" style={{ color: platformColor[post._platform] }}>
+                  {platformLabel[post._platform]} · {post.type}
+                </div>
+                <div className="cop-upcoming-title">{post.title || "Untitled"}</div>
+                {post.scheduledDate && (
+                  <div className="cop-upcoming-date">
+                    <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3">
+                      <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/>
+                    </svg>
+                    {fmtDate(post.scheduledDate)}
+                    {post.scheduledTime && <span> · {post.scheduledTime}</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+            {post.caption && <div className="cop-upcoming-caption">{post.caption}</div>}
+            <div className="cop-upcoming-badge">
+              <svg viewBox="0 0 14 14" fill="none" width="11" height="11">
+                <circle cx="7" cy="7" r="6" fill="#10b981"/>
+                <path d="M4.5 7l2 2 3.5-3.5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              Scheduled
+            </div>
+          </div>
+        ))}
+        {/* empty placeholders so row always has 3 slots */}
+        {Array.from({ length: Math.max(0, 3 - upcoming.length) }).map((_, i) => (
+          <div key={`empty-${i}`} className="cop-upcoming-card cop-upcoming-card-empty">
+            <div className="cop-upcoming-empty-inner">No post scheduled</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ContentPipeline({ socialPosts }) {
   const allPosts = ["instagram","tiktok","facebook","linkedin"].flatMap(p => socialPosts?.[p] || []);
   const stages = [
@@ -855,6 +932,9 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
       <div className="cop-stats-full">
         <StatsRow socialPosts={socialPosts} />
       </div>
+
+      {/* ── Upcoming posts ── */}
+      <UpcomingPosts socialPosts={socialPosts} />
 
       {/* ── Pipeline + Next Post ── */}
       <div className="cop-two-col">
