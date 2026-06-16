@@ -779,9 +779,14 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .cop-stats-wrap { padding: 20px 24px 0; }
 .cop-stats-wrap .cop-upcoming-label { display: block; margin-bottom: 12px; }
 .cop-stats-condensed { width: 66.6%; }
-.cop-mid-row { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.cop-mid-row { display: grid; grid-template-columns: 1fr 280px; gap: 20px; align-items: start; }
 .cop-mid-left { display: flex; flex-direction: column; gap: 10px; }
 .cop-mid-right { display: flex; flex-direction: column; gap: 14px; }
+.cop-cal-compact { margin-top: 4px; }
+.cop-cal-compact .cop-cal-grid { font-size: 11px; }
+.cop-cal-compact .cop-cell { min-height: 52px; padding: 3px 4px; }
+.cop-cal-compact .cop-cell-day { font-size: 11px; }
+.cop-cal-compact .cop-day-header { font-size: 10px; padding: 4px 0; }
 .cop-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .cop-stat-card {
   display: flex; align-items: center; gap: 14px;

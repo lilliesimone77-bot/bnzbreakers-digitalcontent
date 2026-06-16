@@ -726,21 +726,12 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
         <UpcomingPosts socialPosts={socialPosts} />
       </div>
 
-      {/* ── Stats + notes side by side ── */}
+      {/* ── Stats + calendar on left, notes on right ── */}
       <div className="cop-mid-row cop-section-pad">
         <div className="cop-mid-left">
           <span className="cop-upcoming-label">POST STATUS</span>
           <StatsRow socialPosts={socialPosts} />
-        </div>
-        <div className="cop-mid-right">
-          <WeekAheadNotes />
-          <PerformanceSnapshot />
-        </div>
-      </div>
-
-      {/* ── Calendar full width ── */}
-      <div className="cop-section-pad">
-        <div className="cop-cal-panel">
+          <div className="cop-cal-panel cop-cal-compact">
           <div className="cop-panel-head">
             <span className="cop-month-title">{monthLabel}</span>
             <div className="calendar-nav">
@@ -806,8 +797,13 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             </span>
           </div>
         </div>
+        </div>{/* end cop-mid-left */}
 
-      </div>
+        <div className="cop-mid-right">
+          <WeekAheadNotes />
+          <PerformanceSnapshot />
+        </div>
+      </div>{/* end cop-mid-row */}
 
       {editing && (
         <ContentModal item={editing} onClose={() => setEditing(null)} onSave={saveContent} onDelete={delContent} />
