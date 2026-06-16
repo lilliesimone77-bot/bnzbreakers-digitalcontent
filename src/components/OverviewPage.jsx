@@ -726,16 +726,20 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
         <UpcomingPosts socialPosts={socialPosts} />
       </div>
 
-      {/* ── 3 stat boxes (condensed to 2/3 width) ── */}
-      <div className="cop-stats-wrap">
-        <span className="cop-upcoming-label">POST STATUS</span>
-        <div className="cop-stats-condensed">
+      {/* ── Stats + notes side by side ── */}
+      <div className="cop-mid-row cop-section-pad">
+        <div className="cop-mid-left">
+          <span className="cop-upcoming-label">POST STATUS</span>
           <StatsRow socialPosts={socialPosts} />
+        </div>
+        <div className="cop-mid-right">
+          <WeekAheadNotes />
+          <PerformanceSnapshot />
         </div>
       </div>
 
-      {/* ── Calendar + right panel ── */}
-      <div className="cop-two-col cop-cal-row cop-section-pad">
+      {/* ── Calendar full width ── */}
+      <div className="cop-section-pad">
         <div className="cop-cal-panel">
           <div className="cop-panel-head">
             <span className="cop-month-title">{monthLabel}</span>
@@ -803,10 +807,6 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
           </div>
         </div>
 
-        <div className="cop-right-panel">
-          <WeekAheadNotes />
-          <PerformanceSnapshot />
-        </div>
       </div>
 
       {editing && (

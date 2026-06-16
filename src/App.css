@@ -779,6 +779,9 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .cop-stats-wrap { padding: 20px 24px 0; }
 .cop-stats-wrap .cop-upcoming-label { display: block; margin-bottom: 12px; }
 .cop-stats-condensed { width: 66.6%; }
+.cop-mid-row { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.cop-mid-left { display: flex; flex-direction: column; gap: 10px; }
+.cop-mid-right { display: flex; flex-direction: column; gap: 14px; }
 .cop-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .cop-stat-card {
   display: flex; align-items: center; gap: 14px;
