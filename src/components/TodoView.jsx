@@ -13,7 +13,7 @@ const PRIORITY_COLORS = {
 const POST_TYPE_COLORS = {
   Static:   { bg: "rgba(99,102,241,0.1)",  text: "#6366f1" },
   Video:    { bg: "rgba(236,72,153,0.1)",  text: "#db2777" },
-  Carousel: { bg: "rgba(14,165,233,0.1)",  text: "#0284c7" },
+  Carousel: { bg: "rgba(51,179,209,0.1)",  text: "#035DA7" },
 };
 
 const initialTasks = [

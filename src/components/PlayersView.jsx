@@ -84,7 +84,7 @@ const PLAYERS = [
 const positionColor = (pos) => {
   if (pos.includes("Centre")) return "#6366f1";
   if (pos.includes("Forward")) return "#f59e0b";
-  return "#0ea5e9";
+  return "#33B3D1";
 };
 
 const flagEmoji = (nat) => {

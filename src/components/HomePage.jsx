@@ -210,7 +210,7 @@ export default function HomePage() {
       <div className="cop-section-pad">
         <div className="schedule-section">
           <div className="section-heading">
-            <span className="section-dot" style={{ background: "#2563eb" }} />
+            <span className="section-dot" style={{ background: "#33B3D1" }} />
             Season Calendar
             <div className="sched-cal-legend">
               <span className="legend-chip chip-home"><span className="chip-ha">H</span> Home</span>
@@ -225,7 +225,7 @@ export default function HomePage() {
       <div className="cop-section-pad" style={{ paddingBottom: 24 }}>
         <div className="schedule-section">
           <div className="section-heading">
-            <span className="section-dot" style={{ background: "#2563eb" }} />
+            <span className="section-dot" style={{ background: "#33B3D1" }} />
             Upcoming Games
             <span className="section-count">{upcoming.length}</span>
           </div>
