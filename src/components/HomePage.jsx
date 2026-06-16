@@ -206,8 +206,8 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Calendar + right column */}
-      <div className="cop-two-col cop-cal-row cop-section-pad">
+      {/* Calendar (full width) */}
+      <div className="cop-section-pad">
         <div className="schedule-section">
           <div className="section-heading">
             <span className="section-dot" style={{ background: "#2563eb" }} />
@@ -219,45 +219,56 @@ export default function HomePage() {
           </div>
           <GameCalendar />
         </div>
+      </div>
 
-        <div className="cop-right-panel">
-          <div className="cop-notes-card">
-            <div className="cop-notes-head">
-              <span className="cop-upcoming-label">UPCOMING GAMES</span>
-              <span className="section-count" style={{ fontSize: 12 }}>{upcoming.length}</span>
-            </div>
-            <div className="upcoming-games-table">
-              <div className="ugt-row ugt-header">
-                <span>Date</span><span>H/A</span><span>Opponent</span><span>Time (NZT)</span>
-              </div>
-              {upcoming.slice(0, 5).map((game, i) => (
-                <div key={i} className="ugt-row">
-                  <span className="ugt-date">{game.date.replace(/, \d{4}$/, "")}</span>
-                  <span className={`ha-badge ${game.home ? "ha-badge-home" : "ha-badge-away"}`}>{game.home ? "H" : "A"}</span>
-                  <span className="ugt-opponent">
-                    {TEAM_LOGOS[game.opponent] && <img src={TEAM_LOGOS[game.opponent]} alt="" className="ugt-logo" />}
-                    {game.opponent}
-                  </span>
-                  <span>{game.time}</span>
-                </div>
-              ))}
-            </div>
-            <a className="cop-link" href="#" style={{ display: "block", marginTop: 12 }}>View Full Schedule ›</a>
+      {/* Full upcoming games schedule */}
+      <div className="cop-section-pad" style={{ paddingBottom: 24 }}>
+        <div className="schedule-section">
+          <div className="section-heading">
+            <span className="section-dot" style={{ background: "#2563eb" }} />
+            Upcoming Games
+            <span className="section-count">{upcoming.length}</span>
           </div>
-
-          <div className="cop-notes-card">
-            <span className="cop-upcoming-label">SEASON SUMMARY</span>
-            <div className="season-summary-list">
-              <div className="ss-row"><span>Home Record</span><strong>0 - 0</strong></div>
-              <div className="ss-row"><span>Away Record</span><strong>0 - 0</strong></div>
-              <div className="ss-row"><span>Points For</span><strong>0.0</strong></div>
-              <div className="ss-row"><span>Points Against</span><strong>0.0</strong></div>
-              <div className="ss-row"><span>Streak</span><strong>–</strong></div>
-            </div>
-            <a className="cop-link cop-view-report" href="#">
-              <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5"><path d="M2 14V8M7 14V4M12 14V9"/></svg>
-              View Full Stats ›
-            </a>
+          <div className="schedule-table-wrap">
+            <table className="schedule-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>H/A</th>
+                  <th>Opponent</th>
+                  <th>Venue</th>
+                  <th>Time (NZT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcoming.map((game, i) => (
+                  <tr key={i} className={game.home ? "home-row" : ""}>
+                    <td className="date-cell">{game.date}</td>
+                    <td>
+                      <span className={`game-badge ${game.home ? "home-badge" : "away-badge"}`}>
+                        {game.home ? "Home" : "Away"}
+                      </span>
+                    </td>
+                    <td className="opponent-cell">
+                      <div className="opponent-with-logo">
+                        {TEAM_LOGOS[game.opponent] && (
+                          <img src={TEAM_LOGOS[game.opponent]} alt={game.opponent} className="team-logo" />
+                        )}
+                        {game.opponent}
+                      </div>
+                    </td>
+                    <td className="venue-cell">
+                      {VENUE_MAPS[game.venue] ? (
+                        <a href={VENUE_MAPS[game.venue]} target="_blank" rel="noopener noreferrer" className="venue-link">
+                          {game.venue}
+                        </a>
+                      ) : game.venue}
+                    </td>
+                    <td>{game.time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
