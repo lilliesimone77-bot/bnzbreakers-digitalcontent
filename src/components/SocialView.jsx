@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import teamBanner from "../assets/team-banner.jpg";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
 import igLogo from "../assets/instagram-logo.png";
 import ttLogo from "../assets/tiktok-logo.png";
@@ -7,12 +8,71 @@ import liLogo from "../assets/linkedin-logo.png";
 
 const PLATFORM_LOGOS = { instagram: igLogo, tiktok: ttLogo, facebook: fbLogo, linkedin: liLogo };
 
-/* ─── Platform icons (minimal) ─── */
+const TYPE_CHIP_COLORS = {
+  "Reel":     "#7c3aed",
+  "Static":   "#d97706",
+  "Carousel": "#f0904d",
+  "Story":    "#10b981",
+  "Video":    "#ef4444",
+  "Duet":     "#8b5cf6",
+  "Stitch":   "#06b6d4",
+  "Post":     "#0ea5e9",
+  "Article":  "#6366f1",
+  "Document": "#64748b",
+};
+
+const PLATFORM_CONFIG = {
+  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.1)",  handle: "breakersnz",   types: ["Reel", "Static", "Carousel", "Story"] },
+  tiktok:    { label: "TikTok",    color: "#fe2c55", bg: "rgba(254,44,85,0.08)",  handle: "breakersnz",   types: ["Video", "Duet", "Stitch"] },
+  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.1)",  handle: "BNZ Breakers", types: ["Post", "Video", "Story"] },
+  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.1)",  handle: "BNZ Breakers", types: ["Post", "Article", "Video", "Document"] },
+};
+
+const PLATFORM_PERF = {
+  instagram: [{ label: "Reach", value: "1.2M" }, { label: "Engagement", value: "9.1%" }, { label: "Followers", value: "158K" }, { label: "Reels Views", value: "890K" }],
+  tiktok:    [{ label: "Reach", value: "3.8M" }, { label: "Engagement", value: "13.2%" }, { label: "Followers", value: "241K" }, { label: "Avg Watch Time", value: "4.2s" }],
+  facebook:  [{ label: "Reach", value: "650K" }, { label: "Engagement", value: "4.3%" }, { label: "Followers", value: "182K" }, { label: "Link Clicks", value: "12K" }],
+  linkedin:  [{ label: "Reach", value: "88K" },  { label: "Engagement", value: "6.5%" }, { label: "Followers", value: "21K" },  { label: "Post Shares", value: "340" }],
+};
+
+const DEFAULT_IDEAS = {
+  instagram: [
+    { id: 1, type: "Reel",     title: "Mic'd Up Training",  description: "Behind the scenes of training sessions with player audio." },
+    { id: 2, type: "Story",    title: "Player Room Tour",   description: "Show the personality behind the player in their space." },
+    { id: 3, type: "Carousel", title: "Game Day Fits",      description: "Highlight the best fits from the team's game day arrivals." },
+  ],
+  tiktok:   [
+    { id: 1, type: "Video", title: "Training Highlights", description: "Fast-cut training drills set to trending audio." },
+    { id: 2, type: "Duet",  title: "Fan Duet Challenge",  description: "Invite fans to duet with player training clips." },
+  ],
+  facebook: [
+    { id: 1, type: "Post",  title: "Game Day Preview",   description: "Preview post with starting lineup and key matchups." },
+    { id: 2, type: "Video", title: "Highlights Package", description: "Full game highlight reel for Facebook Watch." },
+  ],
+  linkedin: [
+    { id: 1, type: "Article", title: "Season Preview",   description: "In-depth look at the team's goals for the upcoming season." },
+    { id: 2, type: "Post",    title: "Community Impact", description: "Showcase the team's community programs and initiatives." },
+  ],
+};
+
+const DEFAULT_NOTES = {
+  instagram: [
+    { id: 1, text: "Capture practice content Tuesday", done: false },
+    { id: 2, text: "Edit Mic'd Up reel", done: false },
+    { id: 3, text: "Schedule game-day carousel", done: false },
+    { id: 4, text: "Approve sponsor collaboration post", done: false },
+  ],
+  tiktok:   [{ id: 1, text: "Film training Duet this week", done: false }, { id: 2, text: "Upload game-day hype video", done: false }],
+  facebook: [{ id: 1, text: "Post game preview by Thursday", done: false }, { id: 2, text: "Share highlights album", done: false }],
+  linkedin: [{ id: 1, text: "Publish season preview article", done: false }, { id: 2, text: "Share community impact story", done: false }],
+};
+
+const CAL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/* ─── SVG Icons ─── */
 const InstagramIcon = ({ size = 22 }) => (
   <svg viewBox="0 0 24 24" fill="none" width={size} height={size} stroke="currentColor" strokeWidth="1.5">
-    <rect x="2" y="2" width="20" height="20" rx="6"/>
-    <circle cx="12" cy="12" r="4.5"/>
-    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+    <rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
   </svg>
 );
 const TikTokIcon = ({ size = 22 }) => (
@@ -30,40 +90,11 @@ const LinkedInIcon = ({ size = 22 }) => (
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
   </svg>
 );
-
-/* ─── Heart / Comment / Send / Bookmark SVG icons (outline) ─── */
-const HeartIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-  </svg>
-);
-const CommentIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-  </svg>
-);
-const SendIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
-    <line x1="22" y1="2" x2="11" y2="13"/>
-    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-  </svg>
-);
-const BookmarkIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" strokeWidth="1.5">
-    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-  </svg>
-);
-
+const HeartIcon     = () => <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>;
+const CommentIcon   = () => <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+const SendIcon      = () => <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>;
+const BookmarkIcon  = () => <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>;
 const PLATFORM_ICONS = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, linkedin: LinkedInIcon };
-
-const PLATFORM_CONFIG = {
-  instagram: { label: "Instagram", color: "#E1306C", bg: "rgba(225,48,108,0.1)", handle: "breakersnz",   types: ["Static", "Carousel", "Video"] },
-  tiktok:    { label: "TikTok",    color: "#fe2c55", bg: "rgba(254,44,85,0.08)",  handle: "breakersnz",   types: ["Static", "Carousel", "Video"] },
-  facebook:  { label: "Facebook",  color: "#1877F2", bg: "rgba(24,119,242,0.1)",  handle: "BNZ Breakers", types: ["Static", "Carousel", "Video"] },
-  linkedin:  { label: "LinkedIn",  color: "#0A66C2", bg: "rgba(10,102,194,0.1)",  handle: "BNZ Breakers", types: ["Static", "Carousel", "Video"] },
-};
-
-const CAL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /* ─── Image drop zone ─── */
 function ImageDropZone({ images, onImagesChange }) {
@@ -77,8 +108,7 @@ function ImageDropZone({ images, onImagesChange }) {
   };
   return (
     <div className="dz-wrap">
-      <div
-        className={`dz-zone ${over ? "dz-over" : ""}`}
+      <div className={`dz-zone ${over ? "dz-over" : ""}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
@@ -86,8 +116,7 @@ function ImageDropZone({ images, onImagesChange }) {
       >
         <input ref={ref} type="file" accept="image/*,video/*" multiple style={{ display: "none" }} onChange={(e) => add(e.target.files)} />
         <svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" strokeWidth="1.5" style={{ opacity: 0.4 }}>
-          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
-          <polyline points="21 15 16 10 5 21"/>
+          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><polyline points="21 15 16 10 5 21"/>
         </svg>
         <span className="dz-text">{over ? "Drop here" : "Add media"}</span>
       </div>
@@ -105,7 +134,7 @@ function ImageDropZone({ images, onImagesChange }) {
   );
 }
 
-/* ─── Feed mockup (Instagram-style) ─── */
+/* ─── Feed mockup ─── */
 function FeedMockup({ post, platform, config, onClose }) {
   const PlatformIcon = PLATFORM_ICONS[platform];
   const isInsta = platform === "instagram" || platform === "tiktok";
@@ -114,211 +143,125 @@ function FeedMockup({ post, platform, config, onClose }) {
   const dateLabel = post.scheduledDate
     ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
     : `${today.getDate()} ${months[today.getMonth()]}`;
-
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="mockup-outer" onClick={(e) => e.stopPropagation()}>
         <div className="mockup-topbar">
-          <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 14, color: config.color }}>
-            <PlatformIcon size={16} /> {config.label} Preview
+          <span style={{ display:"flex", alignItems:"center", gap:7, fontWeight:700, fontSize:14, color:config.color }}>
+            <PlatformIcon size={16}/> {config.label} Preview
           </span>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
-
-        {/* Phone frame */}
         <div className="mockup-phone-bg">
           <div className="mockup-card">
-            {/* Header */}
             <div className="mockup-head">
-              <div className="mockup-avatar-wrap">
-                <img src={bnzLogo} alt="BNZ Breakers" className="mockup-avatar-img" />
-              </div>
+              <div className="mockup-avatar-wrap"><img src={bnzLogo} alt="" className="mockup-avatar-img"/></div>
               <div className="mockup-head-info">
                 <div className="mockup-handle-row">
                   <span className="mockup-handle">{config.handle}</span>
-                  {(platform === "instagram" || platform === "tiktok") && (
-                    <svg viewBox="0 0 22 22" width="14" height="14" style={{ marginLeft: 3, flexShrink: 0 }}>
-                      <circle cx="11" cy="11" r="11" fill="#0095f6"/>
-                      <path d="M7 11l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                    </svg>
-                  )}
+                  {isInsta && <svg viewBox="0 0 22 22" width="13" height="13" style={{ marginLeft:3 }}><circle cx="11" cy="11" r="11" fill="#0095f6"/><path d="M7 11l3 3 5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>}
                 </div>
                 {post.scheduledDate && <span className="mockup-subline">{dateLabel}</span>}
               </div>
               <div className="mockup-dots">•••</div>
             </div>
-
-            {/* Image */}
             <div className="mockup-img-wrap">
               {post.images && post.images.length > 0 ? (
-                <>
-                  <img src={post.images[0].url} alt="Post" className="mockup-post-img" />
-                  {post.type === "Carousel" && post.images.length > 1 && (
-                    <div className="mockup-carousel-pill">1/{post.images.length}</div>
-                  )}
+                <><img src={post.images[0].url} alt="Post" className="mockup-post-img"/>
+                  {post.type === "Carousel" && post.images.length > 1 && <div className="mockup-carousel-pill">1/{post.images.length}</div>}
                 </>
               ) : (
                 <div className="mockup-img-empty">
-                  <svg viewBox="0 0 24 24" fill="none" width="36" height="36" stroke="#ccc" strokeWidth="1.2">
-                    <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#ccc"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" fill="none" width="36" height="36" stroke="#ccc" strokeWidth="1.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#ccc"/><polyline points="21 15 16 10 5 21"/></svg>
                   <span>No media added</span>
                 </div>
               )}
             </div>
-
-            {/* Actions */}
-            {isInsta && (
-              <div className="mockup-actions-row">
-                <div className="mockup-actions-left">
-                  <HeartIcon /><CommentIcon /><SendIcon />
-                </div>
-                <BookmarkIcon />
-              </div>
-            )}
-            {(platform === "facebook" || platform === "linkedin") && (
-              <div className="mockup-fb-bar">
-                <span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span>
-              </div>
-            )}
-
-            {/* Caption */}
+            {isInsta && <div className="mockup-actions-row"><div className="mockup-actions-left"><HeartIcon/><CommentIcon/><SendIcon/></div><BookmarkIcon/></div>}
+            {!isInsta && <div className="mockup-fb-bar"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>}
             <div className="mockup-caption-area">
               {isInsta && <div className="mockup-likes">Liked by <strong>bnz_fan</strong> and others</div>}
-              <div className="mockup-caption-text">
-                <strong>{config.handle}</strong>{" "}
-                {post.caption || <span style={{ color: "#aaa", fontStyle: "italic", fontWeight: 400 }}>No caption yet</span>}
-              </div>
+              <div className="mockup-caption-text"><strong>{config.handle}</strong>{" "}{post.caption || <span style={{ color:"#aaa", fontStyle:"italic", fontWeight:400 }}>No caption yet</span>}</div>
               {isInsta && <div className="mockup-date-label">{dateLabel}</div>}
             </div>
           </div>
         </div>
-
         <div className="mockup-post-title-bar">
           <strong>{post.title || "Untitled"}</strong>
-          <span className="mockup-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
+          <span className="mockup-type-pill" style={{ background:config.bg, color:config.color }}>{post.type}</span>
         </div>
       </div>
     </div>
   );
 }
 
-/* ─── New post form (inline) ─── */
-function NewPostForm({ config, onSave, onCancel }) {
+/* ─── New post modal ─── */
+function NewPostModal({ config, platform, onSave, onClose }) {
+  const PlatformIcon = PLATFORM_ICONS[platform];
   const [type, setType]     = useState(config.types[0]);
+  const [status, setStatus] = useState("draft");
   const [title, setTitle]   = useState("");
   const [caption, setCaption] = useState("");
   const [images, setImages] = useState([]);
   const [date, setDate]     = useState("");
   const [time, setTime]     = useState("");
-
+  const statuses = [
+    { value: "draft",             label: "Draft",             color: "#94a3b8" },
+    { value: "awaiting_approval", label: "Awaiting Approval", color: "#f59e0b" },
+    { value: "scheduled",         label: "Scheduled",         color: "#10b981" },
+  ];
   return (
-    <div className="npf">
-      <div className="npf-types">
-        {config.types.map((t) => (
-          <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
-            style={type === t ? { borderColor: config.color, color: config.color } : {}}
-            onClick={() => setType(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
-      <input className="npf-input" placeholder="Title" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
-      <textarea className="npf-textarea" placeholder="Caption…" rows={3} value={caption} onChange={(e) => setCaption(e.target.value)} />
-      <ImageDropZone images={images} onImagesChange={setImages} />
-      <div className="npf-row">
-        <input className="npf-mini" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <input className="npf-mini" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-      </div>
-      <div className="npf-btns">
-        <button className="sv-btn-ghost" onClick={onCancel}>Cancel</button>
-        <button className="sv-btn-primary" disabled={!title.trim()} onClick={() =>
-          onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status: "draft", scheduledDate: date, scheduledTime: time })
-        }>Save Draft</button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Draft post card ─── */
-function DraftCard({ post, config, onUpdate, onDelete, onPreview, onApprove }) {
-  const [open, setOpen] = useState(false);
-  const isAwaiting = post.status === "awaiting_approval";
-
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const dateLabel = post.scheduledDate
-    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`; })()
-    : null;
-
-  return (
-    <div className={`draft-card ${isAwaiting ? "draft-awaiting" : ""}`}>
-      <div className="draft-card-top" onClick={() => setOpen((o) => !o)}>
-        <div className="draft-card-left">
-          <span className="draft-type-pill" style={{ background: config.bg, color: config.color }}>{post.type}</span>
-          <div className="draft-title-col">
-            <span className="draft-title">{post.title || "Untitled"}</span>
-            {dateLabel && (
-              <span className="draft-date-tag">
-                <svg viewBox="0 0 14 14" fill="none" width="10" height="10" stroke="currentColor" strokeWidth="1.4">
-                  <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4.5 1v2M9.5 1v2"/>
-                </svg>
-                {dateLabel}{post.scheduledTime && ` · ${post.scheduledTime}`}
-              </span>
-            )}
-            {!dateLabel && (
-              <span className="draft-date-tag draft-date-none">No date set</span>
-            )}
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" style={{ width: 520 }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+            <span style={{ color:config.color }}><PlatformIcon size={17}/></span>
+            <h2>New Post</h2>
+          </div>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <label className="field-label">Type</label>
+          <div className="npf-types" style={{ marginBottom:12 }}>
+            {config.types.map((t) => {
+              const tc = TYPE_CHIP_COLORS[t] || config.color;
+              return (
+                <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
+                  style={type === t ? { borderColor:tc, color:tc, background:`${tc}12` } : {}}
+                  onClick={() => setType(t)}>{t}</button>
+              );
+            })}
+          </div>
+          <label className="field-label">Status</label>
+          <div className="npf-types" style={{ marginBottom:12 }}>
+            {statuses.map((s) => (
+              <button key={s.value} className={`npf-type ${status === s.value ? "npf-type-on" : ""}`}
+                style={status === s.value ? { borderColor:s.color, color:s.color, background:`${s.color}12` } : {}}
+                onClick={() => setStatus(s.value)}>{s.label}</button>
+            ))}
+          </div>
+          <label className="field-label">Title</label>
+          <input className="field-input" placeholder="Post title…" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
+          <label className="field-label" style={{ marginTop:10 }}>Caption</label>
+          <textarea className="field-textarea" rows={3} placeholder="Caption…" value={caption} onChange={(e) => setCaption(e.target.value)} />
+          <label className="field-label" style={{ marginTop:10 }}>Media</label>
+          <ImageDropZone images={images} onImagesChange={setImages} />
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginTop:10 }}>
+            <div><label className="field-label">Date</label><input className="field-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+            <div><label className="field-label">Time</label><input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></div>
           </div>
         </div>
-        <div className="draft-card-actions" onClick={(e) => e.stopPropagation()}>
-          <button
-            className={`sv-action-btn ${isAwaiting ? "sv-action-amber" : ""}`}
-            onClick={() => onUpdate(post.id, "status", isAwaiting ? "draft" : "awaiting_approval")}
-          >
-            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
-              <circle cx="10" cy="10" r="8.5"/><path d="M6.5 10l2.5 2.5 4.5-4.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            {isAwaiting ? "Pending" : "Approval"}
-          </button>
-          {isAwaiting && (
-            <button className="sv-action-btn sv-action-green" onClick={() => onApprove(post)}>✓ Approve</button>
-          )}
-          <button className="sv-icon-btn" title="Preview" onClick={() => onPreview(post)}>
-            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
-              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/>
-            </svg>
-          </button>
-          <button className="sv-icon-btn sv-icon-del" title="Delete" onClick={() => onDelete(post.id)}>
-            <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
-              <path d="M3 5h14M8 5V3h4v2M6 5l.8 12h6.4L14 5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-          <span className="draft-chevron">{open ? "▲" : "▼"}</span>
-        </div>
-      </div>
-
-      {open && (
-        <div className="draft-card-body">
-          <input className="npf-input" value={post.title} placeholder="Title"
-            onChange={(e) => onUpdate(post.id, "title", e.target.value)} />
-          <textarea className="npf-textarea" rows={3} value={post.caption} placeholder="Caption…"
-            onChange={(e) => onUpdate(post.id, "caption", e.target.value)} />
-          <ImageDropZone images={post.images || []} onImagesChange={(imgs) => onUpdate(post.id, "images", imgs)} />
-          <div className="draft-date-row">
-            <div className="draft-date-field">
-              <label className="draft-date-label">Requested post date</label>
-              <input className="npf-mini" type="date" value={post.scheduledDate || ""}
-                onChange={(e) => onUpdate(post.id, "scheduledDate", e.target.value)} />
-            </div>
-            <div className="draft-date-field">
-              <label className="draft-date-label">Time</label>
-              <input className="npf-mini" type="time" value={post.scheduledTime || ""}
-                onChange={(e) => onUpdate(post.id, "scheduledTime", e.target.value)} />
-            </div>
+        <div className="modal-footer">
+          <div/>
+          <div className="modal-footer-right">
+            <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+            <button className="btn btn-primary" disabled={!title.trim()}
+              onClick={() => onSave({ id:Date.now(), type, title:title.trim(), caption:caption.trim(), images, status, scheduledDate:date, scheduledTime:time })}>
+              Save Post
+            </button>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -329,25 +272,23 @@ function ScheduleModal({ post, config, onConfirm, onClose }) {
   const [time, setTime] = useState(post.scheduledTime || "09:00");
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 360 }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal" style={{ width:360 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>Approve & Schedule</h2>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
-          <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 12 }}>"{post.title}" will move to the calendar once scheduled.</p>
+          <p style={{ fontSize:13, color:"var(--text-muted)", marginBottom:12 }}>"{post.title}" will move to the calendar once scheduled.</p>
           <label className="field-label">Date</label>
           <input className="field-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          <label className="field-label" style={{ marginTop: 12 }}>Time</label>
+          <label className="field-label" style={{ marginTop:12 }}>Time</label>
           <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
         <div className="modal-footer">
           <div/>
           <div className="modal-footer-right">
             <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={!date} onClick={() => onConfirm(post.id, date, time)}>
-              Confirm & Schedule
-            </button>
+            <button className="btn btn-primary" disabled={!date} onClick={() => onConfirm(post.id, date, time)}>Confirm & Schedule</button>
           </div>
         </div>
       </div>
@@ -355,50 +296,41 @@ function ScheduleModal({ post, config, onConfirm, onClose }) {
   );
 }
 
-/* ─── Calendar post action modal (shared) ─── */
+/* ─── Calendar post action modal ─── */
 function CalPostActionModal({ post, config, onClose, onPreview, onMoveToDraft, onDelete }) {
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const dateLabel = post.scheduledDate
     ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
     : "";
-
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="cal-action-modal" onClick={(e) => e.stopPropagation()}>
         <div className="cal-action-head">
-          <div className="cal-action-platform" style={{ color: config.color }}>
-            <span className="cal-action-type" style={{ background: `${config.color}15`, color: config.color }}>{post.type}</span>
+          <div className="cal-action-platform" style={{ color:config.color }}>
+            <span className="cal-action-type" style={{ background:`${config.color}15`, color:config.color }}>{post.type}</span>
             {config.label}
           </div>
-          <button className="modal-close" style={{ fontSize: 12 }} onClick={onClose}>✕</button>
+          <button className="modal-close" style={{ fontSize:12 }} onClick={onClose}>✕</button>
         </div>
         <div className="cal-action-title">{post.title || "Untitled"}</div>
         {post.caption && <div className="cal-action-caption">{post.caption}</div>}
         {dateLabel && (
           <div className="cal-action-date">
-            <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5">
-              <rect x="1" y="2" width="14" height="13" rx="2"/><path d="M1 6h14M5 1v2M11 1v2"/>
-            </svg>
+            <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5"><rect x="1" y="2" width="14" height="13" rx="2"/><path d="M1 6h14M5 1v2M11 1v2"/></svg>
             {dateLabel}{post.scheduledTime && ` · ${post.scheduledTime}`}
           </div>
         )}
         <div className="cal-action-btns">
           <button className="cal-action-btn" onClick={onPreview}>
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
-              <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/>
-            </svg>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/></svg>
             Preview post
           </button>
           <button className="cal-action-btn" onClick={onMoveToDraft}>
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
-              <path d="M3 10h14M9 4l-6 6 6 6"/>
-            </svg>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M9 4l-6 6 6 6"/></svg>
             Move back to drafts
           </button>
           <button className="cal-action-btn cal-action-btn-danger" onClick={onDelete}>
-            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
-              <path d="M3 5h14M7 5V3h6v2M6 5l.7 12h6.6L14 5"/>
-            </svg>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M3 5h14M7 5V3h6v2M6 5l.7 12h6.6L14 5"/></svg>
             Delete post
           </button>
         </div>
@@ -407,32 +339,141 @@ function CalPostActionModal({ post, config, onClose, onPreview, onMoveToDraft, o
   );
 }
 
-/* ─── Platform calendar ─── */
+/* ─── Calendar create modal ─── */
+function CalCreateModal({ dateStr, config, platform, onClose, onSave }) {
+  const label = new Date(dateStr + "T12:00").toLocaleDateString("en-NZ", { weekday:"long", month:"long", day:"numeric" });
+  const PlatformIcon = PLATFORM_ICONS[platform];
+  const [type, setType]       = useState(config.types[0]);
+  const [title, setTitle]     = useState("");
+  const [caption, setCaption] = useState("");
+  const [images, setImages]   = useState([]);
+  const [time, setTime]       = useState("09:00");
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" style={{ width:480 }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
+            <span style={{ color:config.color }}><PlatformIcon size={17}/></span>
+            <h2>{label}</h2>
+          </div>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="npf-types" style={{ marginBottom:12 }}>
+            {config.types.map((t) => {
+              const tc = TYPE_CHIP_COLORS[t] || config.color;
+              return (
+                <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
+                  style={type === t ? { borderColor:tc, color:tc, background:`${tc}12` } : {}}
+                  onClick={() => setType(t)}>{t}</button>
+              );
+            })}
+          </div>
+          <label className="field-label">Title</label>
+          <input className="field-input" placeholder="Post title…" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
+          <label className="field-label" style={{ marginTop:10 }}>Caption</label>
+          <textarea className="field-textarea" rows={3} placeholder="Caption…" value={caption} onChange={(e) => setCaption(e.target.value)} />
+          <label className="field-label" style={{ marginTop:10 }}>Media</label>
+          <ImageDropZone images={images} onImagesChange={setImages} />
+          <label className="field-label" style={{ marginTop:10 }}>Time</label>
+          <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </div>
+        <div className="modal-footer">
+          <div/>
+          <div className="modal-footer-right">
+            <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+            <button className="btn btn-primary" disabled={!title.trim()}
+              onClick={() => onSave({ id:Date.now(), type, title:title.trim(), caption:caption.trim(), images, status:"scheduled", scheduledDate:dateStr, scheduledTime:time })}>
+              Save Post
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Upcoming post card ─── */
+function UpcomingCard({ post, config, platform, onPreview, onUpdate, onDelete }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isScheduled = post.status === "scheduled";
+  const isAwaiting  = post.status === "awaiting_approval";
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dateLabel = post.scheduledDate
+    ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.toLocaleDateString("en-NZ", { weekday:"short", day:"numeric", month:"short" })}${post.scheduledTime ? " at " + post.scheduledTime + " NZT" : ""}`; })()
+    : null;
+
+  return (
+    <div className="sv-ucard">
+      <div className="sv-ucard-img-wrap">
+        {post.images && post.images.length > 0 ? (
+          <img src={post.images[0].url} alt="" className="sv-ucard-img"/>
+        ) : (
+          <div className="sv-ucard-img-empty">
+            <svg viewBox="0 0 24 24" fill="none" width="32" height="32" stroke="#cbd5e1" strokeWidth="1.2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#cbd5e1"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+        )}
+        <img src={PLATFORM_LOGOS[platform]} alt="" className="sv-ucard-platform-badge"/>
+      </div>
+      <div className="sv-ucard-body">
+        <div className={`sv-ucard-status ${isScheduled ? "sv-ucard-scheduled" : "sv-ucard-awaiting"}`}>
+          {isScheduled ? "SCHEDULED" : "AWAITING APPROVAL"}
+        </div>
+        <div className="sv-ucard-title">{post.title || "Untitled"}</div>
+        {dateLabel && (
+          <div className="sv-ucard-date">
+            <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3">
+              <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/>
+            </svg>
+            {dateLabel}
+          </div>
+        )}
+        <div className="sv-ucard-actions">
+          <div className="sv-ucard-menu-wrap">
+            <button className="sv-ucard-menu-btn" onClick={() => setMenuOpen((o) => !o)}>•••</button>
+            {menuOpen && (
+              <div className="sv-ucard-dropdown" onMouseLeave={() => setMenuOpen(false)}>
+                <button onClick={() => { onPreview(post); setMenuOpen(false); }}>Preview</button>
+                <button onClick={() => { onUpdate(post.id, "status", isAwaiting ? "draft" : "awaiting_approval"); setMenuOpen(false); }}>
+                  {isAwaiting ? "Move to Draft" : "Send for Approval"}
+                </button>
+                <button className="sv-dropdown-danger" onClick={() => { onDelete(post.id); setMenuOpen(false); }}>Delete</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Platform calendar with type-colored chips ─── */
 function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost }) {
   const today = new Date();
-  const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [view, setView]             = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [createDate, setCreateDate] = useState(null);
-
   const year = view.getFullYear();
   const month = view.getMonth();
   const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
   const dim = new Date(year, month + 1, 0).getDate();
-  const monthLabel = view.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-
+  const monthLabel = view.toLocaleDateString("en-US", { month:"long", year:"numeric" });
   const cells = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= dim; d++) cells.push(d);
-
-  const ds = (d) => `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  const isToday = (d) => d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+  const ds       = (d) => `${year}-${String(month + 1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  const isToday  = (d) => d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
   const dayPosts = (d) => posts.filter((p) => p.status === "scheduled" && p.scheduledDate === ds(d));
 
   return (
     <div className="sv-cal-wrap">
-      <div className="sv-cal-nav">
-        <button className="btn btn-ghost btn-sm" onClick={() => setView(new Date(year, month - 1, 1))}>‹</button>
-        <span className="month-label">{monthLabel}</span>
-        <button className="btn btn-ghost btn-sm" onClick={() => setView(new Date(year, month + 1, 1))}>›</button>
+      <div className="sv-cal-header-row">
+        <span className="cop-month-title">{monthLabel}</span>
+        <div className="calendar-nav">
+          <button className="cop-nav-btn" onClick={() => setView(new Date(year, month - 1, 1))}>‹</button>
+          <button className="cop-nav-btn" onClick={() => setView(new Date(year, month + 1, 1))}>›</button>
+        </div>
       </div>
       <div className="sv-cal-grid">
         {CAL_DAYS.map((d) => <div key={d} className="sv-cal-day-header">{d}</div>)}
@@ -445,20 +486,30 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost 
             >
               {day && <span className="sv-cal-num">{day}</span>}
               <div className="sv-cal-chips">
-                {dp.map((p) => (
-                  <div key={p.id} className="sv-cal-chip sv-cal-chip-clickable"
-                    style={{ background: `${config.color}18`, color: config.color }}
-                    onClick={(e) => { e.stopPropagation(); onActionPost(p); }}>
-                    {p.title || "Untitled"}
-                  </div>
-                ))}
+                {dp.map((p) => {
+                  const tc = TYPE_CHIP_COLORS[p.type] || config.color;
+                  return (
+                    <div key={p.id} className="sv-type-chip"
+                      style={{ background:`${tc}15`, color:tc, borderLeft:`3px solid ${tc}` }}
+                      onClick={(e) => { e.stopPropagation(); onActionPost(p); }}>
+                      <span className="sv-type-chip-label">{(p.type || "POST").toUpperCase()}</span>
+                      <span className="sv-type-chip-title">{p.title || "Untitled"}</span>
+                    </div>
+                  );
+                })}
                 {day && dp.length === 0 && <div className="sv-cal-add-hint">+</div>}
               </div>
             </div>
           );
         })}
       </div>
-
+      <div className="cop-cal-footer">
+        <a className="cop-link" href="#">View Full Calendar ›</a>
+        <span className="cop-footer-note">
+          <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5a9 9 0 0 1 0 13M8 1.5a9 9 0 0 0 0 13"/></svg>
+          All times in NZT
+        </span>
+      </div>
       {createDate && (
         <CalCreateModal dateStr={createDate} config={config} platform={platform}
           onClose={() => setCreateDate(null)}
@@ -468,53 +519,181 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost 
   );
 }
 
-/* ─── Calendar create modal ─── */
-function CalCreateModal({ dateStr, config, platform, onClose, onSave }) {
-  const label = new Date(dateStr + "T12:00").toLocaleDateString("en-NZ", { weekday: "long", month: "long", day: "numeric" });
-  const PlatformIcon = PLATFORM_ICONS[platform];
-  const [type, setType]     = useState(config.types[0]);
-  const [title, setTitle]   = useState("");
-  const [caption, setCaption] = useState("");
-  const [images, setImages] = useState([]);
-  const [time, setTime]     = useState("09:00");
+/* ─── Content Pipeline ─── */
+function ContentPipeline({ posts, ideasCount }) {
+  const drafting  = posts.filter((p) => p.status === "draft").length;
+  const awaiting  = posts.filter((p) => p.status === "awaiting_approval").length;
+  const scheduled = posts.filter((p) => p.status === "scheduled").length;
+  const stages = [
+    { label: "Ideas",             count: ideasCount, color: "#6366f1" },
+    { label: "Drafting",          count: drafting,   color: "#f59e0b" },
+    { label: "Awaiting Approval", count: awaiting,   color: "#f0904d" },
+    { label: "Scheduled",         count: scheduled,  color: "#10b981" },
+  ];
+  return (
+    <div className="cop-notes-card">
+      <div className="cop-notes-head">
+        <span className="cop-upcoming-label">CONTENT PIPELINE</span>
+      </div>
+      <div className="sv-pipeline-list">
+        {stages.map((s) => (
+          <div key={s.label} className="sv-pipeline-row">
+            <span className="sv-pipeline-dot" style={{ background:s.color }}/>
+            <span className="sv-pipeline-label">{s.label}</span>
+            <span className="sv-pipeline-count">{s.count}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Platform week notes ─── */
+function PlatformWeekNotes({ platform }) {
+  const storageKey = `breakers-sv-notes-${platform}`;
+  const [notes, setNotes]   = useState(() => {
+    try { const s = localStorage.getItem(storageKey); if (s) return JSON.parse(s); } catch {}
+    return DEFAULT_NOTES[platform] || [];
+  });
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft]   = useState("");
+
+  useEffect(() => { localStorage.setItem(storageKey, JSON.stringify(notes)); }, [notes]);
+
+  const toggle  = (id) => setNotes((n) => n.map((note) => note.id === id ? { ...note, done: !note.done } : note));
+  const addNote = () => {
+    if (!draft.trim()) return;
+    setNotes((n) => [...n, { id:Date.now(), text:draft.trim(), done:false }]);
+    setDraft(""); setAdding(false);
+  };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ width: 480 }} onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <span style={{ color: config.color }}><PlatformIcon size={17} /></span>
-            <h2>{label}</h2>
-          </div>
-          <button className="modal-close" onClick={onClose}>✕</button>
-        </div>
-        <div className="modal-body">
-          <div className="npf-types" style={{ marginBottom: 12 }}>
-            {config.types.map((t) => (
-              <button key={t} className={`npf-type ${type === t ? "npf-type-on" : ""}`}
-                style={type === t ? { borderColor: config.color, color: config.color } : {}}
-                onClick={() => setType(t)}>{t}</button>
-            ))}
-          </div>
-          <label className="field-label">Title</label>
-          <input className="field-input" placeholder="Post title…" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
-          <label className="field-label" style={{ marginTop: 10 }}>Caption</label>
-          <textarea className="field-textarea" rows={3} placeholder="Caption…" value={caption} onChange={(e) => setCaption(e.target.value)} />
-          <label className="field-label" style={{ marginTop: 10 }}>Media</label>
-          <ImageDropZone images={images} onImagesChange={setImages} />
-          <label className="field-label" style={{ marginTop: 10 }}>Time</label>
-          <input className="field-input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        </div>
-        <div className="modal-footer">
-          <div/>
-          <div className="modal-footer-right">
-            <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={!title.trim()}
-              onClick={() => onSave({ id: Date.now(), type, title: title.trim(), caption: caption.trim(), images, status: "scheduled", scheduledDate: dateStr, scheduledTime: time })}>
-              Save Post
+    <div className="cop-notes-card">
+      <div className="cop-notes-head">
+        <span className="cop-upcoming-label">WEEK AHEAD NOTES</span>
+        <button className="cop-edit-btn" onClick={() => setAdding((a) => !a)}>
+          <svg viewBox="0 0 16 16" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.4"><path d="M11.5 2.5l2 2-8 8H3.5v-2l8-8z"/></svg>
+        </button>
+      </div>
+      <div className="cop-notes-list">
+        {notes.map((note) => (
+          <div key={note.id} className="cop-note-row">
+            <button className={`cop-note-check ${note.done ? "checked" : ""}`} onClick={() => toggle(note.id)}>
+              {note.done && <svg viewBox="0 0 12 10" fill="none" width="10" height="8"><path d="M1 5l3.5 3.5L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
             </button>
+            <div className={`cop-note-text ${note.done ? "cop-note-done" : ""}`}>{note.text}</div>
+          </div>
+        ))}
+      </div>
+      {adding ? (
+        <div className="cop-note-add-form">
+          <input className="cop-note-input" placeholder="Note…" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus/>
+          <div className="cop-note-add-btns">
+            <button className="btn btn-primary btn-sm" onClick={addNote}>Add</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Cancel</button>
           </div>
         </div>
+      ) : (
+        <button className="cop-add-note-link" onClick={() => setAdding(true)}>+ Add Note</button>
+      )}
+    </div>
+  );
+}
+
+/* ─── Platform performance ─── */
+function PlatformPerformance({ platform }) {
+  const metrics = PLATFORM_PERF[platform] || [];
+  return (
+    <div className="cop-snapshot">
+      <div className="cop-snapshot-head">
+        <span className="cop-upcoming-label">PERFORMANCE SNAPSHOT</span>
+        <span className="cop-snapshot-period">Last 30 days</span>
+      </div>
+      <div className="sv-perf-list">
+        {metrics.map((m) => (
+          <div key={m.label} className="sv-perf-row">
+            <span className="sv-perf-label">{m.label}</span>
+            <span className="sv-perf-value">{m.value}</span>
+          </div>
+        ))}
+      </div>
+      <a className="cop-link cop-view-report" href="#">
+        <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5"><path d="M2 14V8M7 14V4M12 14V9"/></svg>
+        View Full Analytics ›
+      </a>
+    </div>
+  );
+}
+
+/* ─── Content Ideas Bank ─── */
+function ContentIdeasBank({ platform, config, ideas, setIdeas }) {
+  const [adding, setAdding]     = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newType, setNewType]   = useState(config.types[0]);
+  const [newDesc, setNewDesc]   = useState("");
+
+  const addIdea = () => {
+    if (!newTitle.trim()) return;
+    setIdeas((prev) => [...prev, { id:Date.now(), type:newType, title:newTitle.trim(), description:newDesc.trim() }]);
+    setNewTitle(""); setNewDesc(""); setNewType(config.types[0]); setAdding(false);
+  };
+  const deleteIdea = (id) => setIdeas((prev) => prev.filter((i) => i.id !== id));
+
+  return (
+    <div className="sv-ideas-bank">
+      <div className="sv-ideas-bank-head">
+        <span className="cop-upcoming-label">CONTENT IDEAS BANK</span>
+        <a className="cop-link" href="#">View All Ideas ›</a>
+      </div>
+      <div className="sv-ideas-grid">
+        {ideas.map((idea) => {
+          const tc = TYPE_CHIP_COLORS[idea.type] || config.color;
+          return (
+            <div key={idea.id} className="sv-idea-card">
+              <div className="sv-idea-top">
+                <div className="sv-idea-icon" style={{ background:`${tc}18` }}>
+                  <svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke={tc} strokeWidth="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h6M12 9v6"/>
+                  </svg>
+                </div>
+                <button className="sv-idea-menu-btn" onClick={() => deleteIdea(idea.id)} title="Remove">✕</button>
+              </div>
+              <span className="sv-idea-type" style={{ color:tc }}>{idea.type}</span>
+              <div className="sv-idea-title">{idea.title}</div>
+              <div className="sv-idea-desc">{idea.description}</div>
+            </div>
+          );
+        })}
+        {adding ? (
+          <div className="sv-idea-card sv-idea-form">
+            <div className="npf-types" style={{ flexWrap:"wrap", marginBottom:8 }}>
+              {config.types.map((t) => {
+                const tc = TYPE_CHIP_COLORS[t] || config.color;
+                return (
+                  <button key={t} className={`npf-type ${newType === t ? "npf-type-on" : ""}`}
+                    style={newType === t ? { borderColor:tc, color:tc, background:`${tc}12` } : {}}
+                    onClick={() => setNewType(t)}>{t}</button>
+                );
+              })}
+            </div>
+            <input className="cop-note-input" placeholder="Idea title…" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} autoFocus/>
+            <textarea className="cop-note-input" placeholder="Description…" rows={2} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} style={{ resize:"none", marginTop:6 }}/>
+            <div className="cop-note-add-btns" style={{ marginTop:8 }}>
+              <button className="btn btn-primary btn-sm" onClick={addIdea} disabled={!newTitle.trim()}>Add</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <div className="sv-idea-card sv-idea-new" onClick={() => setAdding(true)}>
+            <div className="sv-idea-new-icon">
+              <svg viewBox="0 0 24 24" fill="none" width="24" height="24" stroke={config.color} strokeWidth="1.5">
+                <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+              </svg>
+            </div>
+            <div className="sv-idea-new-label">New Idea</div>
+            <div className="sv-idea-desc">Add a new content idea to the bank.</div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -522,129 +701,156 @@ function CalCreateModal({ dateStr, config, platform, onClose, onSave }) {
 
 /* ─── Main SocialView ─── */
 export default function SocialView({ platform, posts, setPosts }) {
-  const config = PLATFORM_CONFIG[platform];
-  const PlatformIcon = PLATFORM_ICONS[platform];
+  const config      = PLATFORM_CONFIG[platform];
+  const allPosts    = posts || [];
+
   const [preview, setPreview]         = useState(null);
-  const [calAction, setCalAction]     = useState(null); // post clicked on calendar
+  const [calAction, setCalAction]     = useState(null);
   const [approving, setApproving]     = useState(null);
-  const [showNewForm, setShowNewForm] = useState(false);
-  const [ideas, setIdeas]             = useState("");
+  const [showNewPost, setShowNewPost] = useState(false);
 
-  const drafts    = posts.filter((p) => p.status === "draft" || p.status === "awaiting_approval");
-  const scheduled = posts.filter((p) => p.status === "scheduled").sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""));
+  const [ideas, setIdeas] = useState(() => {
+    try { const s = localStorage.getItem(`breakers-ideas-${platform}`); if (s) return JSON.parse(s); } catch {}
+    return DEFAULT_IDEAS[platform] || [];
+  });
 
-  const saveNew = (post) => { setPosts((p) => [...p, post]); setShowNewForm(false); };
-  const updatePost = (id, field, value) => setPosts((p) => p.map((x) => x.id === id ? { ...x, [field]: value } : x));
-  const deletePost = (id) => setPosts((p) => p.filter((x) => x.id !== id));
+  useEffect(() => {
+    localStorage.setItem(`breakers-ideas-${platform}`, JSON.stringify(ideas));
+  }, [ideas, platform]);
 
-  const moveToDraft = (id) => setPosts((p) => p.map((x) => x.id === id ? { ...x, status: "draft", scheduledDate: "", scheduledTime: "" } : x));
+  const upcomingPosts = [...allPosts]
+    .filter((p) => p.status === "awaiting_approval" || p.status === "scheduled")
+    .sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""))
+    .slice(0, 3);
 
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7)); weekStart.setHours(0,0,0,0);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+  const awaitingCount  = allPosts.filter((p) => p.status === "awaiting_approval").length;
+  const scheduledWeek  = allPosts.filter((p) => {
+    if (p.status !== "scheduled" || !p.scheduledDate) return false;
+    const d = new Date(p.scheduledDate + "T12:00"); return d >= weekStart && d <= weekEnd;
+  }).length;
+  const publishedWeek  = allPosts.filter((p) => {
+    if (p.status !== "posted" || !p.scheduledDate) return false;
+    const d = new Date(p.scheduledDate + "T12:00"); return d >= weekStart && d <= weekEnd;
+  }).length;
+
+  const savePost    = (post) => { setPosts((p) => [...(p || []), post]); setShowNewPost(false); };
+  const updatePost  = (id, field, value) => setPosts((p) => p.map((x) => x.id === id ? { ...x, [field]:value } : x));
+  const deletePost  = (id) => setPosts((p) => p.filter((x) => x.id !== id));
+  const moveToDraft = (id) => setPosts((p) => p.map((x) => x.id === id ? { ...x, status:"draft", scheduledDate:"", scheduledTime:"" } : x));
   const confirmApprove = (id, date, time) => {
-    setPosts((p) => p.map((x) => x.id === id ? { ...x, status: "scheduled", scheduledDate: date, scheduledTime: time } : x));
+    setPosts((p) => p.map((x) => x.id === id ? { ...x, status:"scheduled", scheduledDate:date, scheduledTime:time } : x));
     setApproving(null);
   };
 
+  const statBoxes = [
+    { label:"AWAITING APPROVAL",   value:awaitingCount, unit:"Posts",      icon:<svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/></svg> },
+    { label:"SCHEDULED THIS WEEK", value:scheduledWeek, unit:"Posts",      icon:<svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> },
+    { label:"PUBLISHED THIS WEEK", value:publishedWeek, unit:"Posts",      icon:<svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> },
+    { label:"AVG ENGAGEMENT",      value:"8.3%",        unit:"This Month", icon:<svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> },
+  ];
+
   return (
     <div className="social-view">
-      {/* Page header */}
-      <div className="view-header" style={{ paddingBottom: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div className="social-platform-icon">
-            <img src={PLATFORM_LOGOS[platform]} alt={config.label} width="40" height="40" style={{ borderRadius: 10, display: "block" }} />
+
+      {/* ── Header banner ── */}
+      <div className="cop-header">
+        <img src={teamBanner} alt="" className="cop-header-img"/>
+        <div className="cop-header-fade"/>
+        <div className="cop-header-content">
+          <div className="sv-header-branding">
+            <div className="sv-header-logo-wrap">
+              <img src={PLATFORM_LOGOS[platform]} alt={config.label} className="sv-header-logo-img"/>
+            </div>
+            <div>
+              <h1 className="cop-header-title">{config.label.toUpperCase()} CONTENT HUB</h1>
+              <p className="cop-header-sub">PLATFORM OVERVIEW</p>
+            </div>
           </div>
-          <div>
-            <h1>{config.label}</h1>
-            <p className="view-subtitle">{drafts.length} drafts · {scheduled.length} scheduled</p>
-          </div>
+        </div>
+        <div className="cop-header-actions">
+          <button className="cop-btn-primary" onClick={() => setShowNewPost(true)}>+ New Post</button>
+          <button className="cop-btn-secondary">
+            <svg viewBox="0 0 20 20" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.5" style={{ marginRight:5, verticalAlign:"middle" }}><rect x="1" y="3" width="18" height="16" rx="2"/><path d="M1 8h18M6 1v4M14 1v4"/></svg>
+            Content Calendar
+          </button>
         </div>
       </div>
 
-      {/* Two-column top section */}
-      <div className="sv-top-split">
-        {/* Left: Ideas */}
-        <div className="sv-ideas-pane">
-          <div className="sv-pane-label">Ideas</div>
-          <textarea
-            className="sv-ideas-area"
-            placeholder={`Dump your raw ideas for ${config.label} here — no filter, just think out loud…`}
-            value={ideas}
-            onChange={(e) => setIdeas(e.target.value)}
-          />
+      {/* ── Upcoming Posts ── */}
+      <div className="cop-section-pad">
+        <div className="sv-section-head">
+          <span className="cop-upcoming-label">UPCOMING POSTS</span>
+          <a className="cop-link" href="#">View All Posts ›</a>
         </div>
-
-        {/* Right: Drafts */}
-        <div className="sv-drafts-pane">
-          <div className="sv-pane-label" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span>Drafts <span className="sv-count">{drafts.length}</span></span>
-            {!showNewForm && (
-              <button className="sv-new-btn" style={{ borderColor: config.color, color: config.color }} onClick={() => setShowNewForm(true)}>
-                + New Post
-              </button>
-            )}
-          </div>
-
-          <div className="sv-drafts-scroll">
-            {showNewForm && (
-              <NewPostForm config={config} onSave={saveNew} onCancel={() => setShowNewForm(false)} />
-            )}
-            {drafts.length === 0 && !showNewForm && (
-              <div className="sv-empty">
-                <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="currentColor" strokeWidth="1.2" opacity="0.3">
-                  <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        <div className="sv-ucard-row">
+          {upcomingPosts.map((post) => (
+            <UpcomingCard key={post.id} post={post} config={config} platform={platform}
+              onPreview={setPreview} onUpdate={updatePost} onDelete={deletePost}/>
+          ))}
+          {Array.from({ length: Math.max(0, 3 - upcomingPosts.length) }).map((_, i) => (
+            <div key={`empty-${i}`} className="sv-ucard sv-ucard-empty">
+              <div className="sv-ucard-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="#d1d5db" strokeWidth="1.3">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v2M15 3v2"/>
                 </svg>
-                <p>No drafts yet</p>
               </div>
-            )}
-            {drafts.map((post) => (
-              <DraftCard key={post.id} post={post} config={config}
-                onUpdate={updatePost} onDelete={deletePost}
-                onPreview={setPreview} onApprove={setApproving} />
-            ))}
-          </div>
+              <div className="sv-ucard-empty-text">No post scheduled</div>
+              <div className="sv-ucard-empty-sub">Schedule your next post to keep the momentum going.</div>
+              <button className="sv-ucard-new-btn" onClick={() => setShowNewPost(true)}>+ NEW POST</button>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Calendar */}
-      <div className="social-sections">
-        <section className="social-section">
-          <div className="section-heading">
-            <span className="section-dot" style={{ background: config.color }} />
-            Scheduled
-            <span className="section-count">{scheduled.length}</span>
-          </div>
-          <PlatformCalendar posts={posts} config={config} platform={platform}
-            onCreatePost={(p) => setPosts((prev) => [...prev, p])}
-            onActionPost={setCalAction} />
-        </section>
-
-        <section className="social-section">
-          <div className="section-heading">
-            <span className="section-dot" style={{ background: "#10b981" }} />
-            Analytics
-          </div>
-          <div className="analytics-grid">
-            {["Impressions","Reach","Engagement Rate","Link Clicks","Followers Gained","Top Post"].map((m) => (
-              <div className="analytics-card" key={m}>
-                <div className="analytics-label">{m}</div>
-                <div className="analytics-empty">—</div>
-                <div className="analytics-sub">No data yet</div>
+      {/* ── Content Status (4 boxes) ── */}
+      <div className="cop-section-pad">
+        <span className="cop-upcoming-label" style={{ display:"block", marginBottom:12 }}>CONTENT STATUS</span>
+        <div className="sv-status-row">
+          {statBoxes.map((s, i) => (
+            <div key={i} className="cop-stat-card">
+              <div className="cop-stat-icon">{s.icon}</div>
+              <div className="cop-stat-text">
+                <div className="cop-stat-label">{s.label}</div>
+                <div className="cop-stat-value">{s.value}</div>
+                <div className="cop-stat-unit">{s.unit}</div>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {preview && <FeedMockup post={preview} platform={platform} config={config} onClose={() => setPreview(null)} />}
-      {approving && <ScheduleModal post={approving} config={config} onConfirm={confirmApprove} onClose={() => setApproving(null)} />}
-      {calAction && (
-        <CalPostActionModal
-          post={calAction}
-          config={config}
+      {/* ── Calendar (left) + Pipeline / Notes / Perf (right) ── */}
+      <div className="cop-mid-row cop-section-pad">
+        <div className="cop-mid-left">
+          <PlatformCalendar posts={allPosts} config={config} platform={platform}
+            onCreatePost={(p) => setPosts((prev) => [...(prev || []), p])}
+            onActionPost={setCalAction}/>
+        </div>
+        <div className="cop-mid-right">
+          <ContentPipeline posts={allPosts} ideasCount={ideas.length}/>
+          <PlatformWeekNotes platform={platform}/>
+          <PlatformPerformance platform={platform}/>
+        </div>
+      </div>
+
+      {/* ── Content Ideas Bank ── */}
+      <div className="cop-section-pad" style={{ paddingBottom:32 }}>
+        <ContentIdeasBank platform={platform} config={config} ideas={ideas} setIdeas={setIdeas}/>
+      </div>
+
+      {/* ── Modals ── */}
+      {showNewPost && <NewPostModal config={config} platform={platform} onSave={savePost} onClose={() => setShowNewPost(false)}/>}
+      {preview     && <FeedMockup post={preview} platform={platform} config={config} onClose={() => setPreview(null)}/>}
+      {approving   && <ScheduleModal post={approving} config={config} onConfirm={confirmApprove} onClose={() => setApproving(null)}/>}
+      {calAction   && (
+        <CalPostActionModal post={calAction} config={config}
           onClose={() => setCalAction(null)}
           onPreview={() => { setPreview(calAction); setCalAction(null); }}
           onMoveToDraft={() => { moveToDraft(calAction.id); setCalAction(null); }}
-          onDelete={() => { deletePost(calAction.id); setCalAction(null); }}
-        />
+          onDelete={() => { deletePost(calAction.id); setCalAction(null); }}/>
       )}
     </div>
   );
