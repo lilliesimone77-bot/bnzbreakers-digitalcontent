@@ -1,72 +1,6 @@
 import { useState } from "react";
 import teamBanner from "../assets/team-banner.jpg";
-
-const VENUE_MAPS = {
-  "Spark Arena":                   "https://maps.google.com/?q=Spark+Arena,+Mahuhu+Crescent,+Auckland",
-  "Pat Rafter Arena":              "https://maps.google.com/?q=Pat+Rafter+Arena,+Brisbane",
-  "RAC Arena":                     "https://maps.google.com/?q=RAC+Arena,+Perth",
-  "Adelaide Entertainment Centre": "https://maps.google.com/?q=Adelaide+Entertainment+Centre,+Adelaide",
-  "AIS Arena":                     "https://maps.google.com/?q=AIS+Arena,+Canberra",
-  "MyState Bank Arena":            "https://maps.google.com/?q=MyState+Bank+Arena,+Hobart",
-  "Cairns Convention Centre":      "https://maps.google.com/?q=Cairns+Convention+Centre,+Cairns",
-  "John Cain Arena":               "https://maps.google.com/?q=John+Cain+Arena,+Melbourne",
-  "Silverdome":                    "https://maps.google.com/?q=Silverdome,+Launceston",
-  "Qudos Bank Arena":              "https://maps.google.com/?q=Qudos+Bank+Arena,+Sydney",
-  "WIN Entertainment Centre":      "https://maps.google.com/?q=WIN+Entertainment+Centre,+Wollongong",
-  "State Basketball Centre":       "https://maps.google.com/?q=State+Basketball+Centre,+Melbourne",
-};
-
-const TEAM_LOGOS = {
-  "Illawarra Hawks":              "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/66963031319e79df0e0aabfa_illawarra-hawks.svg",
-  "Brisbane Bullets":             "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/682d365dad86edd44a233e1a_64a8b4ac0460ecc653ba08eb_Brisbane%20Bullets_POS.svg",
-  "Perth Wildcats":               "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/6848cbb1cde2a05c18b0859a_per-light.png",
-  "Cairns Taipans":               "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/682d36da6fe3087d991bcbad_67e36c0432231a34b1f2f528_cairns%20logo.svg",
-  "Adelaide 36ers":               "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/64a8f60b23106e4e32c76e30_Adelaide%2036ers.svg",
-  "Sydney Kings":                 "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/682d3603e573f4555a04eb02_64a8b55b0fdcdb0cb239d415_Sydney%20Kings_POS.svg",
-  "Tasmania Jackjumpers":         "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/669630319dc780bacfe1d13b_tas-jackjumpers.svg",
-  "Melbourne United":             "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/672047ef83103ddc45158ca4_mlb.webp",
-  "South East Melbourne Phoenix": "https://cdn.prod.website-files.com/64a4f0de3648103ab3295afa/682d36033d7287710d738266_67ad4852c47dc318983fd9b3_64a8b5420fdcdb0cb239c5e9_South%20East%20Melbourne%20Phoenix_POS.svg",
-};
-
-const schedule = [
-  { date: "Sun, September 20, 2026", home: true,  opponent: "Illawarra Hawks",              venue: "Spark Arena",                    time: "5:00pm"  },
-  { date: "Tue, September 22, 2026", home: false, opponent: "Brisbane Bullets",              venue: "Pat Rafter Arena",               time: "9:30pm"  },
-  { date: "Sat, September 26, 2026", home: false, opponent: "Perth Wildcats",                venue: "RAC Arena",                      time: "11:30pm" },
-  { date: "Wed, September 30, 2026", home: true,  opponent: "Cairns Taipans",               venue: "Spark Arena",                    time: "8:30pm"  },
-  { date: "Sun, October 04, 2026",   home: false, opponent: "Adelaide 36ers",               venue: "Adelaide Entertainment Centre",  time: "5:00pm"  },
-  { date: "Sat, October 10, 2026",   home: false, opponent: "Perth Wildcats",               venue: "RAC Arena",                      time: "11:30pm" },
-  { date: "Wed, October 14, 2026",   home: false, opponent: "Sydney Kings",                 venue: "AIS Arena",                      time: "9:30pm"  },
-  { date: "Sun, October 18, 2026",   home: false, opponent: "Tasmania Jackjumpers",         venue: "MyState Bank Arena",             time: "5:00pm"  },
-  { date: "Sun, October 25, 2026",   home: false, opponent: "Cairns Taipans",               venue: "Cairns Convention Centre",       time: "5:00pm"  },
-  { date: "Fri, October 30, 2026",   home: true,  opponent: "Adelaide 36ers",               venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Mon, November 02, 2026",  home: false, opponent: "Melbourne United",             venue: "John Cain Arena",                time: "9:30pm"  },
-  { date: "Fri, November 06, 2026",  home: false, opponent: "Tasmania Jackjumpers",         venue: "Silverdome",                     time: "9:30pm"  },
-  { date: "Fri, November 13, 2026",  home: true,  opponent: "Brisbane Bullets",             venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Sun, November 15, 2026",  home: false, opponent: "Sydney Kings",                 venue: "Qudos Bank Arena",               time: "5:00pm"  },
-  { date: "Wed, November 18, 2026",  home: true,  opponent: "South East Melbourne Phoenix", venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Sat, November 21, 2026",  home: false, opponent: "Melbourne United",             venue: "John Cain Arena",                time: "7:30pm"  },
-  { date: "Fri, December 04, 2026",  home: true,  opponent: "Melbourne United",             venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Fri, December 11, 2026",  home: true,  opponent: "Sydney Kings",                 venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Fri, December 18, 2026",  home: true,  opponent: "Tasmania Jackjumpers",         venue: "TBC (Regional)",                 time: "7:30pm"  },
-  { date: "Tue, December 22, 2026",  home: true,  opponent: "Brisbane Bullets",             venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Sun, December 27, 2026",  home: false, opponent: "Illawarra Hawks",              venue: "WIN Entertainment Centre",       time: "5:00pm"  },
-  { date: "Thu, December 31, 2026",  home: false, opponent: "Cairns Taipans",               venue: "Cairns Convention Centre",       time: "9:30pm"  },
-  { date: "Sun, January 03, 2027",   home: true,  opponent: "Perth Wildcats",               venue: "Spark Arena",                    time: "5:00pm"  },
-  { date: "Fri, January 08, 2027",   home: true,  opponent: "Illawarra Hawks",              venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Sun, January 10, 2027",   home: false, opponent: "South East Melbourne Phoenix", venue: "State Basketball Centre",        time: "5:00pm"  },
-  { date: "Fri, January 15, 2027",   home: false, opponent: "Perth Wildcats",               venue: "RAC Arena",                      time: "11:30pm" },
-  { date: "Wed, January 20, 2027",   home: false, opponent: "Illawarra Hawks",              venue: "WIN Entertainment Centre",       time: "9:30pm"  },
-  { date: "Sun, January 24, 2027",   home: true,  opponent: "Cairns Taipans",               venue: "Spark Arena",                    time: "5:00pm"  },
-  { date: "Fri, January 29, 2027",   home: true,  opponent: "Melbourne United",             venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Thu, February 04, 2027",  home: true,  opponent: "South East Melbourne Phoenix", venue: "TBC (Regional)",                 time: "7:30pm"  },
-  { date: "Sun, February 07, 2027",  home: true,  opponent: "Tasmania Jackjumpers",         venue: "Spark Arena",                    time: "5:00pm"  },
-  { date: "Thu, February 11, 2027",  home: true,  opponent: "Sydney Kings",                 venue: "Spark Arena",                    time: "7:30pm"  },
-  { date: "Sun, February 14, 2027",  home: false, opponent: "Adelaide 36ers",               venue: "Adelaide Entertainment Centre",  time: "5:00pm"  },
-];
-
-function parseDate(str) {
-  return new Date(str.replace(/^[A-Za-z]+, /, ""));
-}
+import { VENUE_MAPS, TEAM_LOGOS, schedule, parseDate, GAME_MAP } from "../data/schedule";
 
 const MONTHS = [
   { year: 2026, month: 8,  label: "September 2026" },
@@ -78,18 +12,6 @@ const MONTHS = [
 ];
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function buildGameMap() {
-  const map = {};
-  schedule.forEach((g) => {
-    const d = parseDate(g.date);
-    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    map[key] = g;
-  });
-  return map;
-}
-
-const GAME_MAP = buildGameMap();
 
 function GameCalendar() {
   const [monthIdx, setMonthIdx] = useState(() => {

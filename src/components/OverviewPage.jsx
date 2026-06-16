@@ -1,7 +1,12 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import ContentModal from "./ContentModal";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
 import teamBanner from "../assets/content-ops-banner.jpg";
+import igLogo from "../assets/instagram-logo.png";
+import ttLogo from "../assets/tiktok-logo.png";
+import fbLogo from "../assets/facebook-logo.png";
+import liLogo from "../assets/linkedin-logo.png";
+import { schedule, parseDate, GAME_MAP } from "../data/schedule";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -17,6 +22,8 @@ const PLATFORM_COLORS = {
 const PLATFORM_LABELS = {
   instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", linkedin: "LinkedIn",
 };
+
+const PLATFORM_LOGOS = { instagram: igLogo, tiktok: ttLogo, facebook: fbLogo, linkedin: liLogo };
 
 const STATUSES = [
   { value: "draft", label: "Draft", color: "#94a3b8" },
@@ -345,139 +352,6 @@ function FeedMockupModal({ post, platform, onClose }) {
   );
 }
 
-/* ─── Awaiting Approval board ─── */
-function AwaitingApprovalBoard({ socialPosts, updatePlatformPosts }) {
-  const [preview, setPreview] = useState(null); // { post, platform }
-  const [scheduling, setScheduling] = useState(null); // { post, platform }
-  const [schedDate, setSchedDate] = useState("");
-  const [schedTime, setSchedTime] = useState("09:00");
-
-  // collect all drafts + awaiting_approval from every platform
-  const allDrafts = [];
-  for (const platform of ["instagram", "tiktok", "facebook", "linkedin"]) {
-    (socialPosts?.[platform] || [])
-      .filter((p) => p.status === "draft" || p.status === "awaiting_approval")
-      .forEach((post) => allDrafts.push({ post, platform }));
-  }
-
-  const markAwaiting = (platform, id) =>
-    updatePlatformPosts(platform, (prev) =>
-      prev.map((p) => p.id === id ? { ...p, status: p.status === "awaiting_approval" ? "draft" : "awaiting_approval" } : p)
-    );
-
-  const approve = () => {
-    if (!schedDate || !scheduling) return;
-    const { platform, post } = scheduling;
-    updatePlatformPosts(platform, (prev) =>
-      prev.map((p) => p.id === post.id ? { ...p, status: "scheduled", scheduledDate: schedDate, scheduledTime: schedTime } : p)
-    );
-    setScheduling(null);
-    setSchedDate("");
-  };
-
-  return (
-    <div className="overview-kanban-section">
-      <div className="overview-kanban-header">
-        <span className="overview-kanban-title">Awaiting Approval</span>
-        <span className="section-count" style={{ fontSize:12 }}>{allDrafts.length} post{allDrafts.length !== 1 ? "s" : ""}</span>
-      </div>
-
-      {allDrafts.length === 0 ? (
-        <div className="approval-empty">
-          <svg viewBox="0 0 24 24" fill="none" width="32" height="32" stroke="currentColor" strokeWidth="1.2" opacity="0.25">
-            <path d="M20 6L9 17l-5-5"/>
-          </svg>
-          <p>No drafts waiting — all clear!</p>
-        </div>
-      ) : (
-        <div className="approval-grid">
-          {allDrafts.map(({ post, platform }) => {
-            const Icon = PLATFORM_ICONS[platform];
-            const color = PLATFORM_COLORS[platform];
-            const isAwaiting = post.status === "awaiting_approval";
-            return (
-              <div key={`${platform}-${post.id}`} className={`approval-card ${isAwaiting ? "approval-card-pending" : ""}`}>
-                <div className="approval-card-top">
-                  <div className="approval-platform-row">
-                    <span style={{ color, display:"flex", alignItems:"center" }}><Icon size={13} /></span>
-                    <span className="approval-platform-label" style={{ color }}>{PLATFORM_LABELS[platform]}</span>
-                    <span className="approval-type-pill" style={{ background:`${color}15`, color }}>{post.type}</span>
-                  </div>
-                  {isAwaiting && <span className="approval-pending-badge">Pending</span>}
-                </div>
-
-                <div className="approval-title">{post.title || "Untitled"}</div>
-                {post.caption && <div className="approval-caption">{post.caption}</div>}
-
-                {post.images && post.images.length > 0 && (
-                  <div className="approval-thumb-wrap">
-                    <img src={post.images[0].url} alt="" className="approval-thumb" />
-                    {post.images.length > 1 && <span className="approval-thumb-count">+{post.images.length - 1}</span>}
-                  </div>
-                )}
-
-                <div className="approval-actions">
-                  <button className="sv-icon-btn" title="Preview" onClick={() => setPreview({ post, platform })}>
-                    <svg viewBox="0 0 20 20" fill="none" width="14" height="14" stroke="currentColor" strokeWidth="1.6">
-                      <path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
-                      <circle cx="10" cy="10" r="2.5"/>
-                    </svg>
-                    Preview
-                  </button>
-                  <button
-                    className={`sv-action-btn ${isAwaiting ? "sv-action-amber" : ""}`}
-                    onClick={() => markAwaiting(platform, post.id)}
-                  >
-                    {isAwaiting ? "✓ Pending" : "Send for Approval"}
-                  </button>
-                  {isAwaiting && (
-                    <button className="sv-action-btn sv-action-green" onClick={() => { setScheduling({ post, platform }); setSchedDate(""); }}>
-                      Approve →
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Preview mockup */}
-      {preview && (
-        <FeedMockupModal post={preview.post} platform={preview.platform} onClose={() => setPreview(null)} />
-      )}
-
-      {/* Schedule/approve modal */}
-      {scheduling && (
-        <div className="modal-overlay" onClick={() => setScheduling(null)}>
-          <div className="modal" style={{ width:360 }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Approve & Schedule</h2>
-              <button className="modal-close" onClick={() => setScheduling(null)}>✕</button>
-            </div>
-            <div className="modal-body">
-              <p style={{ fontSize:13, color:"var(--text-muted)", marginBottom:12 }}>
-                "{scheduling.post.title}" will move to the {PLATFORM_LABELS[scheduling.platform]} calendar.
-              </p>
-              <label className="field-label">Date</label>
-              <input className="field-input" type="date" value={schedDate} onChange={(e) => setSchedDate(e.target.value)} />
-              <label className="field-label" style={{ marginTop:12 }}>Time</label>
-              <input className="field-input" type="time" value={schedTime} onChange={(e) => setSchedTime(e.target.value)} />
-            </div>
-            <div className="modal-footer">
-              <div/>
-              <div className="modal-footer-right">
-                <button className="btn btn-ghost" onClick={() => setScheduling(null)}>Cancel</button>
-                <button className="btn btn-primary" disabled={!schedDate} onClick={approve}>Confirm & Schedule</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /* ─── Calendar post action modal ─── */
 function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft, onDelete }) {
   const Icon = PLATFORM_ICONS[platform];
@@ -490,7 +364,6 @@ function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft,
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="cal-action-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Post summary header */}
         <div className="cal-action-head">
           <div className="cal-action-platform" style={{ color }}>
             <Icon size={14} />
@@ -512,7 +385,6 @@ function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft,
           </div>
         )}
 
-        {/* Actions */}
         <div className="cal-action-btns">
           <button className="cal-action-btn" onClick={onPreview}>
             <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5">
@@ -539,6 +411,7 @@ function CalPostActionModal({ post, platform, onClose, onPreview, onMoveToDraft,
   );
 }
 
+/* ─── 3 stat boxes: Awaiting Approval / Scheduled This Week / Posted This Week ─── */
 function StatsRow({ socialPosts }) {
   const allPosts = ["instagram","tiktok","facebook","linkedin"].flatMap(p => socialPosts?.[p] || []);
   const now = new Date();
@@ -546,13 +419,12 @@ function StatsRow({ socialPosts }) {
   weekStart.setHours(0,0,0,0);
   const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
 
+  const awaitingApproval = allPosts.filter(p => p.status === "awaiting_approval").length;
   const scheduledThisWeek = allPosts.filter(p => {
     if (p.status !== "scheduled" || !p.scheduledDate) return false;
     const d = new Date(p.scheduledDate + "T12:00");
     return d >= weekStart && d <= weekEnd;
   }).length;
-  const contentReady = allPosts.filter(p => p.status === "awaiting_approval").length;
-  const awaitingApproval = allPosts.filter(p => p.status === "awaiting_approval").length;
   const postedThisWeek = allPosts.filter(p => {
     if (p.status !== "posted" || !p.scheduledDate) return false;
     const d = new Date(p.scheduledDate + "T12:00");
@@ -561,41 +433,16 @@ function StatsRow({ socialPosts }) {
 
   const stats = [
     {
-      value: scheduledThisWeek,
-      label: "SCHEDULED\nTHIS WEEK",
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-          <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" strokeLinecap="round" strokeWidth="2.2"/>
-        </svg>
-      ),
+      value: awaitingApproval, label: "AWAITING APPROVAL", unit: "Posts",
+      icon: <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/></svg>,
     },
     {
-      value: contentReady,
-      label: "CONTENT\nREADY",
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      ),
+      value: scheduledThisWeek, label: "SCHEDULED THIS WEEK", unit: "Posts",
+      icon: <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>,
     },
     {
-      value: awaitingApproval,
-      label: "AWAITING\nAPPROVAL",
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/>
-        </svg>
-      ),
-    },
-    {
-      value: postedThisWeek,
-      label: "POSTED\nTHIS WEEK",
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.8">
-          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
-        </svg>
-      ),
+      value: postedThisWeek, label: "POSTED THIS WEEK", unit: "Posts",
+      icon: <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
     },
   ];
 
@@ -604,260 +451,202 @@ function StatsRow({ socialPosts }) {
       {stats.map((s, i) => (
         <div key={i} className="cop-stat-card">
           <div className="cop-stat-icon">{s.icon}</div>
-          <div className="cop-stat-value">{s.value}</div>
-          <div className="cop-stat-label">{s.label}</div>
+          <div className="cop-stat-text">
+            <div className="cop-stat-label">{s.label}</div>
+            <div className="cop-stat-value-row">
+              <span className="cop-stat-value">{s.value}</span>
+              <span className="cop-stat-unit">{s.unit}</span>
+            </div>
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
+/* ─── Upcoming Posts row: 3 cards with platform badge, status, menu, vs opponent ─── */
 function UpcomingPosts({ socialPosts }) {
   const today = new Date().toISOString().split("T")[0];
   const upcoming = ["instagram","tiktok","facebook","linkedin"].flatMap(p =>
     (socialPosts?.[p] || [])
-      .filter(post => post.status === "scheduled" && post.scheduledDate >= today)
+      .filter(post => (post.status === "scheduled" || post.status === "awaiting_approval") && post.scheduledDate >= today)
       .map(post => ({ ...post, _platform: p }))
   ).sort((a, b) =>
     (a.scheduledDate + (a.scheduledTime||"00:00")).localeCompare(b.scheduledDate + (b.scheduledTime||"00:00"))
   ).slice(0, 3);
 
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const games = schedule.map(g => ({ ...g, dateObj: parseDate(g.date) }));
+  const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+  const nextGame = games.filter(g => g.dateObj >= todayDate).sort((a,b) => a.dateObj - b.dateObj)[0];
+
   const fmtDate = (ds) => {
     const d = new Date(ds + "T12:00");
-    return `${d.toLocaleDateString("en-NZ",{weekday:"short"})}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    return d.toLocaleDateString("en-NZ", { weekday: "short", month: "short", day: "numeric" });
   };
-  const platformLabel = { instagram:"Instagram", tiktok:"TikTok", facebook:"Facebook", linkedin:"LinkedIn" };
-  const platformColor = { instagram:"#E1306C", tiktok:"#fe2c55", facebook:"#1877F2", linkedin:"#0A66C2" };
-  const platformLogos = { instagram: "instagram-logo.png", tiktok: "tiktok-logo.png", facebook: "facebook-logo.png", linkedin: "linkedin-logo.png" };
 
   return (
-    <div className="cop-upcoming-row">
-      <div className="cop-upcoming-label">UPCOMING POSTS</div>
+    <div className="cop-upcoming-section">
+      <div className="cop-upcoming-head">
+        <span className="cop-upcoming-label">UPCOMING POSTS</span>
+        <a className="cop-link" href="#">View All Posts ›</a>
+      </div>
       <div className="cop-upcoming-cards">
-        {upcoming.length === 0 && (
-          <div className="cop-upcoming-empty">No upcoming scheduled posts</div>
-        )}
-        {upcoming.map((post, i) => (
-          <div key={`${post._platform}-${post.id}`} className="cop-upcoming-card">
-            <div className="cop-upcoming-card-top">
-              {post.images && post.images.length > 0 ? (
-                <img src={post.images[0].url} alt="" className="cop-upcoming-thumb" />
-              ) : (
-                <div className="cop-upcoming-thumb cop-upcoming-thumb-empty">
-                  <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="#d1d5db" strokeWidth="1.2">
-                    <rect x="3" y="3" width="18" height="18" rx="3"/>
-                    <circle cx="8.5" cy="8.5" r="1.5" fill="#d1d5db"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
-                </div>
-              )}
-              <div className="cop-upcoming-info">
-                <div className="cop-upcoming-platform" style={{ color: platformColor[post._platform] }}>
-                  {platformLabel[post._platform]} · {post.type}
-                </div>
-                <div className="cop-upcoming-title">{post.title || "Untitled"}</div>
-                {post.scheduledDate && (
-                  <div className="cop-upcoming-date">
-                    <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3">
-                      <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/>
+        {upcoming.map((post) => {
+          const isReady = post.status === "scheduled";
+          return (
+            <div key={`${post._platform}-${post.id}`} className="cop-upost-card">
+              <div className="cop-upost-img-wrap">
+                {post.images && post.images.length > 0 ? (
+                  <img src={post.images[0].url} alt="" className="cop-upost-img" />
+                ) : (
+                  <div className="cop-upost-img-empty">
+                    <svg viewBox="0 0 24 24" fill="none" width="26" height="26" stroke="#d1d5db" strokeWidth="1.2">
+                      <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#d1d5db"/><polyline points="21 15 16 10 5 21"/>
                     </svg>
-                    {fmtDate(post.scheduledDate)}
-                    {post.scheduledTime && <span> · {post.scheduledTime}</span>}
                   </div>
                 )}
+                <img src={PLATFORM_LOGOS[post._platform]} alt={post._platform} className="cop-upost-platform-badge" />
               </div>
-            </div>
-            {post.caption && <div className="cop-upcoming-caption">{post.caption}</div>}
-            <div className="cop-upcoming-badge">
-              <svg viewBox="0 0 14 14" fill="none" width="11" height="11">
-                <circle cx="7" cy="7" r="6" fill="#10b981"/>
-                <path d="M4.5 7l2 2 3.5-3.5" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              Scheduled
-            </div>
-          </div>
-        ))}
-        {/* empty placeholders so row always has 3 slots */}
-        {Array.from({ length: Math.max(0, 3 - upcoming.length) }).map((_, i) => (
-          <div key={`empty-${i}`} className="cop-upcoming-card cop-upcoming-card-empty">
-            <div className="cop-upcoming-empty-inner">No post scheduled</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ContentPipeline({ socialPosts }) {
-  const allPosts = ["instagram","tiktok","facebook","linkedin"].flatMap(p => socialPosts?.[p] || []);
-  const stages = [
-    { label: "IDEAS", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><path d="M9 21h6M10 17h4"/><path d="M12 3a7 7 0 0 1 4 12.7V17H8v-1.3A7 7 0 0 1 12 3z"/></svg>, count: allPosts.filter(p => p.status === "draft").length },
-    { label: "APPROVAL", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" strokeLinecap="round"/></svg>, count: allPosts.filter(p => p.status === "awaiting_approval").length },
-    { label: "SCHEDULED", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>, count: allPosts.filter(p => p.status === "scheduled").length },
-    { label: "PUBLISHED", icon: <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" strokeWidth="1.6"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>, count: allPosts.filter(p => p.status === "posted").length },
-  ];
-  const activeIdx = stages.findIndex(s => s.count > 0);
-  return (
-    <div className="cop-pipeline">
-      <div className="cop-pipeline-title">CONTENT PIPELINE</div>
-      <div className="cop-pipeline-stages">
-        {stages.map((s, i) => (
-          <div key={s.label} className="cop-pipeline-stage-wrap">
-            <div className={`cop-pipeline-stage ${i === activeIdx ? "cop-pipeline-active" : ""}`}>
-              <div className="cop-pipeline-icon">{s.icon}</div>
-              <div className="cop-pipeline-label">{s.label}</div>
-              <div className="cop-pipeline-count">{s.count}</div>
-            </div>
-            {i < stages.length - 1 && (
-              <div className="cop-pipeline-arrow">
-                <svg viewBox="0 0 24 6" width="32" height="10" fill="none"><path d="M0 3h20M16 0l4 3-4 3" stroke="rgba(255,255,255,0.25)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <div className="cop-upost-body">
+                <div className="cop-upost-top-row">
+                  <span className={`cop-upost-status ${isReady ? "cop-status-ready" : "cop-status-pending"}`}>
+                    {isReady ? "READY TO PUBLISH" : "AWAITING APPROVAL"}
+                  </span>
+                  <button className="cop-upost-menu">⋮</button>
+                </div>
+                <div className="cop-upost-title">{post.title || "Untitled"}</div>
+                <div className="cop-upost-sub">{PLATFORM_LABELS[post._platform]} {post.type}</div>
+                {nextGame && <div className="cop-upost-vs">vs {nextGame.opponent}</div>}
+                <div className="cop-upost-meta">
+                  <span>
+                    <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3"><rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/></svg>
+                    {fmtDate(post.scheduledDate)}
+                  </span>
+                  {post.scheduledTime && (
+                    <span>
+                      <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 1.5"/></svg>
+                      {post.scheduledTime} NZT
+                    </span>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SocialSnapshot({ socialPosts }) {
-  const platforms = [
-    { key: "instagram", label: "Instagram", color: "#E1306C" },
-    { key: "tiktok",    label: "TikTok",    color: "#fe2c55" },
-    { key: "facebook",  label: "Facebook",  color: "#1877F2" },
-    { key: "linkedin",  label: "LinkedIn",  color: "#0A66C2" },
-  ];
-  return (
-    <div className="cop-snapshot">
-      <div className="cop-snapshot-head">
-        <span className="cop-pipeline-title">SOCIAL PERFORMANCE SNAPSHOT</span>
-        <span className="cop-snapshot-period">Last 30 days</span>
-      </div>
-      <div className="cop-snapshot-table">
-        <div className="cop-snapshot-row cop-snapshot-header">
-          <span>Platform</span><span>Scheduled</span><span>Drafts</span><span>Total Posts</span>
-        </div>
-        {platforms.map(({ key, label, color }) => {
-          const posts = socialPosts?.[key] || [];
-          const Icon = PLATFORM_ICONS[key];
-          return (
-            <div key={key} className="cop-snapshot-row">
-              <span className="cop-snapshot-platform" style={{ color }}>
-                <Icon size={13} /> {label}
-              </span>
-              <span>{posts.filter(p => p.status === "scheduled").length}</span>
-              <span>{posts.filter(p => p.status === "draft" || p.status === "awaiting_approval").length}</span>
-              <span>{posts.length}</span>
             </div>
           );
         })}
+        {Array.from({ length: Math.max(0, 3 - upcoming.length) }).map((_, i) => (
+          <div key={`empty-${i}`} className="cop-upost-card cop-upost-card-empty">
+            <span>No post scheduled</span>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-function NextPostCard({ socialPosts }) {
-  const today = new Date().toISOString().split("T")[0];
-  const upcoming = ["instagram","tiktok","facebook","linkedin"].flatMap(p =>
-    (socialPosts?.[p] || [])
-      .filter(post => post.status === "scheduled" && post.scheduledDate >= today)
-      .map(post => ({ ...post, _platform: p }))
-  ).sort((a, b) => (a.scheduledDate + (a.scheduledTime||"00:00")).localeCompare(b.scheduledDate + (b.scheduledTime||"00:00")));
+/* ─── Week Ahead Notes (localStorage-backed checklist) ─── */
+const DEFAULT_NOTES = [
+  { id: 1, text: "Double header this weekend – prioritise behind the scenes content and player recovery.", assignee: "Lily Stewart", done: false },
+  { id: 2, text: "Launch new jersey reveal campaign on Monday.", assignee: "Jake Mills", done: false },
+  { id: 3, text: "Coordinate with design team for game day graphics pack.", assignee: "Brad Chappell", done: false },
+  { id: 4, text: "Reminder: Fan Appreciation Night content on Saturday.", assignee: "Lily Stewart", done: false },
+];
 
-  const next = upcoming[0] || null;
+function loadNotes() {
+  try {
+    const saved = localStorage.getItem("breakers-week-notes");
+    if (saved) return JSON.parse(saved);
+  } catch {}
+  return DEFAULT_NOTES;
+}
 
-  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  const fmtDate = (ds) => {
-    const d = new Date(ds + "T12:00");
-    return `${d.toLocaleDateString("en-NZ",{weekday:"short"})}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+function WeekAheadNotes() {
+  const [notes, setNotes] = useState(loadNotes);
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [assignee, setAssignee] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("breakers-week-notes", JSON.stringify(notes));
+  }, [notes]);
+
+  const toggle = (id) => setNotes(n => n.map(note => note.id === id ? { ...note, done: !note.done } : note));
+
+  const addNote = () => {
+    if (!draft.trim()) return;
+    setNotes(n => [...n, { id: Date.now(), text: draft.trim(), assignee: assignee.trim() || "Unassigned", done: false }]);
+    setDraft(""); setAssignee(""); setAdding(false);
   };
 
-  const platformLabel = { instagram:"Instagram", tiktok:"TikTok", facebook:"Facebook", linkedin:"LinkedIn" };
-  const platformColor = { instagram:"#E1306C", tiktok:"#fe2c55", facebook:"#1877F2", linkedin:"#0A66C2" };
-
   return (
-    <div className="cop-next-post">
-      <div className="cop-section-label">NEXT POST</div>
-      {!next ? (
-        <div className="cop-next-empty">No upcoming scheduled posts</div>
-      ) : (
-        <div className="cop-next-inner">
-          {next.images && next.images.length > 0 ? (
-            <img src={next.images[0].url} alt="" className="cop-next-thumb" />
-          ) : (
-            <div className="cop-next-thumb cop-next-thumb-empty">
-              <svg viewBox="0 0 24 24" fill="none" width="28" height="28" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2">
-                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="rgba(255,255,255,0.3)"/><polyline points="21 15 16 10 5 21"/>
-              </svg>
-            </div>
-          )}
-          <div className="cop-next-info">
-            <div className="cop-next-platform" style={{ color: platformColor[next._platform] }}>
-              {platformLabel[next._platform].toUpperCase()} · {next.type?.toUpperCase()}
-            </div>
-            <div className="cop-next-title">{next.title || "Untitled"}</div>
-            {next.scheduledDate && (
-              <div className="cop-next-meta">
-                <span>
-                  <svg viewBox="0 0 16 16" fill="none" width="11" height="11" stroke="currentColor" strokeWidth="1.4">
-                    <rect x="1" y="2" width="14" height="13" rx="2"/><path d="M1 6h14M4.5 1v2M11.5 1v2"/>
-                  </svg>
-                  {fmtDate(next.scheduledDate)}
-                </span>
-                {next.scheduledTime && (
-                  <span>
-                    <svg viewBox="0 0 16 16" fill="none" width="11" height="11" stroke="currentColor" strokeWidth="1.4">
-                      <circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 2" strokeLinecap="round"/>
-                    </svg>
-                    {next.scheduledTime} NZT
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="cop-next-ready">
-              <svg viewBox="0 0 16 16" fill="none" width="13" height="13">
-                <circle cx="8" cy="8" r="7" fill="#10b981"/><path d="M5 8l2.5 2.5 4-4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              READY TO PUBLISH
+    <div className="cop-notes-card">
+      <div className="cop-notes-head">
+        <span className="cop-upcoming-label">WEEK AHEAD NOTES</span>
+        <button className="cop-edit-btn" title="Edit" onClick={() => setAdding(a => !a)}>
+          <svg viewBox="0 0 16 16" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.4"><path d="M11.5 2.5l2 2-8 8H3.5v-2l8-8z"/></svg>
+        </button>
+      </div>
+      <div className="cop-notes-list">
+        {notes.map(note => (
+          <div key={note.id} className="cop-note-row">
+            <button className={`cop-note-check ${note.done ? "checked" : ""}`} onClick={() => toggle(note.id)}>
+              {note.done && <svg viewBox="0 0 12 10" fill="none" width="10" height="8"><path d="M1 5l3.5 3.5L11 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+            </button>
+            <div>
+              <div className={`cop-note-text ${note.done ? "cop-note-done" : ""}`}>{note.text}</div>
+              <span className="cop-note-assignee">{note.assignee}</span>
             </div>
           </div>
+        ))}
+      </div>
+      {adding ? (
+        <div className="cop-note-add-form">
+          <input className="cop-note-input" placeholder="Note…" value={draft} onChange={e => setDraft(e.target.value)} autoFocus />
+          <input className="cop-note-input" placeholder="Assignee" value={assignee} onChange={e => setAssignee(e.target.value)} />
+          <div className="cop-note-add-btns">
+            <button className="btn btn-primary btn-sm" onClick={addNote}>Add</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setAdding(false)}>Cancel</button>
+          </div>
         </div>
+      ) : (
+        <button className="cop-add-note-link" onClick={() => setAdding(true)}>+ Add Note</button>
       )}
     </div>
   );
 }
 
-function ContentHeatMap({ socialPosts }) {
-  const dayNames = ["MON","TUE","WED","THU","FRI","SAT","SUN"];
-  const counts = [0,0,0,0,0,0,0];
-  ["instagram","tiktok","facebook","linkedin"].forEach(p => {
-    (socialPosts?.[p] || []).filter(post => post.status === "scheduled" && post.scheduledDate).forEach(post => {
-      const d = new Date(post.scheduledDate + "T12:00");
-      const day = (d.getDay() + 6) % 7;
-      counts[day]++;
-    });
-  });
-  const max = Math.max(...counts, 1);
-
+/* ─── Performance Snapshot ─── */
+function PerformanceSnapshot() {
+  const platforms = [
+    { key: "instagram", label: "Instagram", reach: "1.2M", engagement: "9.1%", followers: "158K" },
+    { key: "tiktok",    label: "TikTok",    reach: "3.8M", engagement: "13.2%", followers: "241K" },
+    { key: "facebook",  label: "Facebook",  reach: "650K", engagement: "4.3%", followers: "182K" },
+    { key: "linkedin",  label: "LinkedIn",  reach: "88K",  engagement: "6.5%", followers: "21K"  },
+  ];
   return (
-    <div className="cop-heatmap">
-      <div className="cop-section-label">CONTENT HEAT MAP</div>
-      <div className="cop-heatmap-bars">
-        {counts.map((count, i) => (
-          <div key={i} className="cop-heatmap-col">
-            {count > 0 && <div className="cop-heatmap-count">{count}</div>}
-            <div className="cop-heatmap-bar-wrap">
-              <div
-                className="cop-heatmap-bar"
-                style={{ height: `${Math.max((count / max) * 80, count > 0 ? 12 : 4)}px` }}
-              />
-            </div>
-            <div className="cop-heatmap-day">{dayNames[i]}</div>
+    <div className="cop-snapshot">
+      <div className="cop-snapshot-head">
+        <span className="cop-upcoming-label">PERFORMANCE SNAPSHOT</span>
+        <span className="cop-snapshot-period">Last 30 days</span>
+      </div>
+      <div className="cop-snapshot-table">
+        <div className="cop-snapshot-row cop-snapshot-header">
+          <span>Platform</span><span>Reach</span><span>Engagement</span><span>Followers</span>
+        </div>
+        {platforms.map(({ key, label, reach, engagement, followers }) => (
+          <div key={key} className="cop-snapshot-row">
+            <span className="cop-snapshot-platform">
+              <img src={PLATFORM_LOGOS[key]} alt={label} width="16" height="16" style={{ borderRadius: 4 }} /> {label}
+            </span>
+            <span>{reach}</span>
+            <span>{engagement}</span>
+            <span>{followers}</span>
           </div>
         ))}
       </div>
-      <div className="cop-heatmap-sub">Posts Scheduled</div>
+      <a className="cop-link cop-view-report" href="#">
+        <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5"><path d="M2 14V8M7 14V4M12 14V9"/></svg>
+        View Full Report ›
+      </a>
     </div>
   );
 }
@@ -900,6 +689,8 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
     return results;
   };
 
+  const gameOnDay = (day) => day ? GAME_MAP[`${year}-${month}-${day}`] : null;
+
   const handleDayClick = (day) => {
     setDayDetail({ dateStr: dateStr(day), socialPostsOnDay: socialOnDay(day) });
   };
@@ -915,54 +706,40 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
   const delContent = (id) => { setContent((c) => c.filter((i) => i.id !== id)); setEditing(null); };
 
   return (
-    <div className="overview-page cop-dark">
-      {/* ── Banner fading into dark bg ── */}
-      <div className="cop-banner">
-        <img src={teamBanner} alt="BNZ Breakers" className="cop-banner-img" />
-        <div className="cop-banner-overlay">
-          <div className="cop-banner-text">
-            <div className="cop-banner-title">CONTENT OPERATIONS</div>
-            <div className="cop-banner-sub">NBL27 Digital Publishing Schedule</div>
+    <div className="overview-page cop-light">
+      {/* ── Header with banner fading from white ── */}
+      <div className="cop-header">
+        <img src={teamBanner} alt="BNZ Breakers" className="cop-header-img" />
+        <div className="cop-header-fade" />
+        <div className="cop-header-content">
+          <div>
+            <h1 className="cop-header-title">Digital Content Schedule</h1>
+            <p className="cop-header-sub">Content overview</p>
           </div>
         </div>
-        <div className="cop-banner-fade" />
+        <div className="cop-header-actions">
+          <button className="cop-btn-primary" onClick={() => setDayDetail({ dateStr: dateStr(today.getDate()), socialPostsOnDay: socialOnDay(today.getDate()) })}>+ New Post</button>
+          <button className="cop-btn-secondary">+ Campaign</button>
+        </div>
       </div>
 
-      {/* ── 4 stat boxes full-width row ── */}
-      <div className="cop-stats-full">
+      {/* ── 3 stat boxes ── */}
+      <div className="cop-stats-wrap">
         <StatsRow socialPosts={socialPosts} />
       </div>
 
       {/* ── Upcoming posts ── */}
-      <UpcomingPosts socialPosts={socialPosts} />
-
-      {/* ── Pipeline + Next Post ── */}
-      <div className="cop-two-col">
-        <ContentPipeline socialPosts={socialPosts} />
-        <NextPostCard socialPosts={socialPosts} />
+      <div className="cop-section-pad">
+        <UpcomingPosts socialPosts={socialPosts} />
       </div>
 
       {/* ── Calendar + right panel ── */}
-      <div className="cop-two-col cop-cal-row">
-        {/* Calendar */}
+      <div className="cop-two-col cop-cal-row cop-section-pad">
         <div className="cop-cal-panel">
           <div className="cop-panel-head">
-            <div>
-              <div className="cop-pipeline-title">SEASON CONTENT CALENDAR</div>
-              <div className="cop-cal-legend">
-                {["instagram","tiktok","facebook","linkedin"].map(p => {
-                  const Icon = PLATFORM_ICONS[p];
-                  return (
-                    <span key={p} style={{ color: PLATFORM_COLORS[p], display:"flex", alignItems:"center", gap:3, fontSize:11 }}>
-                      <Icon size={11}/> {PLATFORM_LABELS[p]}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
+            <span className="cop-month-title">{monthLabel}</span>
             <div className="calendar-nav">
               <button className="cop-nav-btn" onClick={() => setViewDate(new Date(year, month - 1, 1))}>‹</button>
-              <span className="cop-month-label">{monthLabel}</span>
               <button className="cop-nav-btn" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
             </div>
           </div>
@@ -971,13 +748,23 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             {cells.map((day, i) => {
               const items = day ? contentOnDay(day) : [];
               const social = day ? socialOnDay(day) : [];
+              const game = gameOnDay(day);
               return (
                 <div
                   key={i}
                   className={`cop-cell ${day ? "cop-cell-active" : "cop-cell-empty"} ${isToday(day) ? "cop-cell-today" : ""}`}
                   onClick={() => day && handleDayClick(day)}
                 >
-                  {day && <span className="cop-cell-day">{day}</span>}
+                  {day && (
+                    <div className="cop-cell-top">
+                      <span className="cop-cell-day">{day}</span>
+                      {game && (
+                        <span className={`cop-game-badge ${game.home ? "cop-game-home" : "cop-game-away"}`}>
+                          {game.home ? "HOME GAME" : "AWAY GAME"}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="cell-items">
                     {items.map((item) => (
                       <button key={item.id} className="cell-item" style={{ borderLeft: `3px solid ${TYPE_COLORS[item.type] || "#6b7280"}` }}
@@ -990,9 +777,8 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
                       const color = PLATFORM_COLORS[platform];
                       return (
                         <div key={`${platform}-${post.id}`} className="cop-social-chip"
-                          style={{ borderLeft: `3px solid ${color}`, color }}
                           onClick={(e) => { e.stopPropagation(); setCalPostAction({ post, platform }); }}>
-                          <span style={{ flexShrink:0 }}><Icon size={10}/></span>
+                          <span style={{ color, flexShrink:0 }}><Icon size={10}/></span>
                           <span className="cop-chip-title">{post.title || "Untitled"}</span>
                         </div>
                       );
@@ -1002,16 +788,16 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
               );
             })}
           </div>
+          <a className="cop-link cop-view-full-cal" href="#">View Full Calendar ›</a>
         </div>
 
-        {/* Right: snapshot */}
         <div className="cop-right-panel">
-          <SocialSnapshot socialPosts={socialPosts} />
+          <WeekAheadNotes />
+          <PerformanceSnapshot />
         </div>
       </div>
 
-      {/* ── Awaiting Approval board ── */}
-      <AwaitingApprovalBoard socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />
+      <div className="cop-footer-note">All times in NZT</div>
 
       {editing && (
         <ContentModal item={editing} onClose={() => setEditing(null)} onSave={saveContent} onDelete={delContent} />
