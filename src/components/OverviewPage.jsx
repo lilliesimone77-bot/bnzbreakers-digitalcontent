@@ -453,10 +453,8 @@ function StatsRow({ socialPosts }) {
           <div className="cop-stat-icon">{s.icon}</div>
           <div className="cop-stat-text">
             <div className="cop-stat-label">{s.label}</div>
-            <div className="cop-stat-value-row">
-              <span className="cop-stat-value">{s.value}</span>
-              <span className="cop-stat-unit">{s.unit}</span>
-            </div>
+            <div className="cop-stat-value">{s.value}</div>
+            <div className="cop-stat-unit">{s.unit}</div>
           </div>
         </div>
       ))}
@@ -766,13 +764,13 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
                     </div>
                   )}
                   <div className="cell-items">
-                    {items.map((item) => (
+                    {items.slice(0, 2).map((item) => (
                       <button key={item.id} className="cell-item" style={{ borderLeft: `3px solid ${TYPE_COLORS[item.type] || "#6b7280"}` }}
                         onClick={(e) => { e.stopPropagation(); setEditing(item); }}>
                         {item.title}
                       </button>
                     ))}
-                    {social.map(({ platform, post }) => {
+                    {social.slice(0, Math.max(0, 2 - items.length)).map(({ platform, post }) => {
                       const Icon = PLATFORM_ICONS[platform];
                       const color = PLATFORM_COLORS[platform];
                       return (
@@ -783,12 +781,23 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
                         </div>
                       );
                     })}
+                    {(items.length + social.length) > 2 && (
+                      <div className="cop-cell-more" onClick={(e) => { e.stopPropagation(); handleDayClick(day); }}>
+                        +{items.length + social.length - 2} more
+                      </div>
+                    )}
                   </div>
                 </div>
               );
             })}
           </div>
-          <a className="cop-link cop-view-full-cal" href="#">View Full Calendar ›</a>
+          <div className="cop-cal-footer">
+            <a className="cop-link" href="#">View Full Calendar ›</a>
+            <span className="cop-footer-note">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5a9 9 0 0 1 0 13M8 1.5a9 9 0 0 0 0 13" /></svg>
+              All times in NZT
+            </span>
+          </div>
         </div>
 
         <div className="cop-right-panel">
@@ -796,8 +805,6 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
           <PerformanceSnapshot />
         </div>
       </div>
-
-      <div className="cop-footer-note">All times in NZT</div>
 
       {editing && (
         <ContentModal item={editing} onClose={() => setEditing(null)} onSave={saveContent} onDelete={delContent} />
