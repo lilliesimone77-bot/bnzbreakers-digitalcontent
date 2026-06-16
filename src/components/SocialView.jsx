@@ -765,7 +765,7 @@ export default function SocialView({ platform, posts, setPosts }) {
               <img src={PLATFORM_LOGOS[platform]} alt={config.label} className="sv-header-logo-img"/>
             </div>
             <div>
-              <h1 className="cop-header-title">{config.label.toUpperCase()} CONTENT HUB</h1>
+              <h1 className="cop-header-title">{config.label.toUpperCase()}</h1>
               <p className="cop-header-sub">PLATFORM OVERVIEW</p>
             </div>
           </div>
