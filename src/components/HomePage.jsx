@@ -1,5 +1,6 @@
 import { useState } from "react";
 import teamBanner from "../assets/team-banner.jpg";
+import bnzLogo from "../assets/bnz-breakers-logo.png";
 import { VENUE_MAPS, TEAM_LOGOS, schedule, parseDate, GAME_MAP } from "../data/schedule";
 
 const MONTHS = [
@@ -138,124 +139,126 @@ export default function HomePage() {
 
   return (
     <div className="home-page">
-      <div className="home-banner">
-        <img src={teamBanner} alt="BNZ Breakers" className="home-banner-img" />
-        <div className="home-banner-overlay">
-          <div className="home-banner-title">BNZ Breakers</div>
-          <div className="home-banner-sub">NBL27 Season</div>
-        </div>
-      </div>
-
-      <div className="view-header">
-        <div>
-          <h1>NBL 2027 Schedule</h1>
-          <p className="view-subtitle">BNZ Breakers full season calendar</p>
+      {/* Header */}
+      <div className="cop-header">
+        <img src={teamBanner} alt="BNZ Breakers" className="cop-header-img" />
+        <div className="cop-header-fade" />
+        <div className="cop-header-content">
+          <div>
+            <h1 className="cop-header-title">NBL 2027 Schedule</h1>
+            <p className="cop-header-sub">BNZ Breakers full season calendar</p>
+          </div>
         </div>
       </div>
 
       {/* Stats row */}
-      <div className="home-stats-row">
-        <div className="home-stat-card">
-          <div className="home-stat-num">{upcoming.length}</div>
-          <div className="home-stat-label">Games Remaining</div>
-        </div>
-        <div className="home-stat-card">
-          <div className="home-stat-num">{upcoming.filter((g) => g.home).length}</div>
-          <div className="home-stat-label">Home Games Left</div>
-        </div>
-        <div className="home-stat-card">
-          <div className="home-stat-num">{upcoming.filter((g) => !g.home).length}</div>
-          <div className="home-stat-label">Away Games Left</div>
-        </div>
-        <div className="home-stat-card">
-          <div className="home-stat-num">{past.length}</div>
-          <div className="home-stat-label">Games Played</div>
+      <div className="cop-section-pad">
+        <div className="home-stats-row">
+          <div className="home-stat-card">
+            <div className="home-stat-num">{upcoming.length}</div>
+            <div className="home-stat-label">Games Remaining</div>
+          </div>
+          <div className="home-stat-card">
+            <div className="home-stat-num">{upcoming.filter((g) => g.home).length}</div>
+            <div className="home-stat-label"><span className="ha-badge ha-badge-home">H</span> Home Games Left</div>
+          </div>
+          <div className="home-stat-card">
+            <div className="home-stat-num">{upcoming.filter((g) => !g.home).length}</div>
+            <div className="home-stat-label"><span className="ha-badge ha-badge-away">A</span> Away Games Left</div>
+          </div>
+          <div className="home-stat-card">
+            <div className="home-stat-num">{past.length}</div>
+            <div className="home-stat-label">Games Played</div>
+          </div>
         </div>
       </div>
 
       {/* Next game */}
       {nextGame && (
-        <div className="next-game-card">
-          <div className="next-game-label">Next Game</div>
-          <div className="next-game-matchup">
-            <span className="next-game-team">NZ Breakers</span>
-            <span className="next-game-vs">vs</span>
-            <span className="next-game-team">{nextGame.opponent}</span>
-          </div>
-          <div className="next-game-meta">
-            <span>{nextGame.date}</span>
-            <span className="meta-dot">·</span>
-            <span>{nextGame.time} NZT</span>
-            <span className="meta-dot">·</span>
-            <span>{nextGame.venue}</span>
-            <span className="meta-dot">·</span>
-            <span className={`game-badge ${nextGame.home ? "home-badge" : "away-badge"}`}>
-              {nextGame.home ? "Home" : "Away"}
-            </span>
+        <div className="cop-section-pad">
+          <div className="next-game-card">
+            <div className="next-game-info">
+              <div className="next-game-label">Next Game</div>
+              <div className="next-game-matchup">
+                <span className="next-game-team">NZ Breakers</span>
+                <span className="next-game-vs">vs</span>
+                <span className="next-game-team">{nextGame.opponent}</span>
+              </div>
+              <div className="next-game-meta">
+                <span>{nextGame.date}</span>
+                <span className="meta-dot">·</span>
+                <span>{nextGame.time} NZT</span>
+                <span className="meta-dot">·</span>
+                <span>{nextGame.venue}</span>
+                <span className="meta-dot">·</span>
+                <span className={`game-badge ${nextGame.home ? "home-badge" : "away-badge"}`}>
+                  {nextGame.home ? "Home" : "Away"}
+                </span>
+              </div>
+            </div>
+            <div className="next-game-logos">
+              <img src={bnzLogo} alt="BNZ Breakers" className="next-game-logo" />
+              {TEAM_LOGOS[nextGame.opponent] && (
+                <img src={TEAM_LOGOS[nextGame.opponent]} alt={nextGame.opponent} className="next-game-logo" />
+              )}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Calendar view */}
-      <div className="schedule-section">
-        <div className="section-heading">
-          <span className="section-dot" style={{ background: "#38bdf8" }} />
-          Season Calendar
-          <div className="sched-cal-legend">
-            <span className="legend-chip chip-home">H Home</span>
-            <span className="legend-chip chip-away">A Away</span>
+      {/* Calendar + right column */}
+      <div className="cop-two-col cop-cal-row cop-section-pad">
+        <div className="schedule-section">
+          <div className="section-heading">
+            <span className="section-dot" style={{ background: "#2563eb" }} />
+            Season Calendar
+            <div className="sched-cal-legend">
+              <span className="legend-chip chip-home"><span className="chip-ha">H</span> Home</span>
+              <span className="legend-chip chip-away"><span className="chip-ha">A</span> Away</span>
+            </div>
           </div>
+          <GameCalendar />
         </div>
-        <GameCalendar />
-      </div>
 
-      {/* Upcoming games table */}
-      <div className="schedule-section">
-        <div className="section-heading">
-          <span className="section-dot" style={{ background: "#38bdf8" }} />
-          Upcoming Games
-          <span className="section-count">{upcoming.length}</span>
-        </div>
-        <div className="schedule-table-wrap">
-          <table className="schedule-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>H/A</th>
-                <th>Opponent</th>
-                <th>Venue</th>
-                <th>Time (NZT)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {upcoming.map((game, i) => (
-                <tr key={i} className={game.home ? "home-row" : ""}>
-                  <td className="date-cell">{game.date}</td>
-                  <td>
-                    <span className={`game-badge ${game.home ? "home-badge" : "away-badge"}`}>
-                      {game.home ? "Home" : "Away"}
-                    </span>
-                  </td>
-                  <td className="opponent-cell">
-                    <div className="opponent-with-logo">
-                      {TEAM_LOGOS[game.opponent] && (
-                        <img src={TEAM_LOGOS[game.opponent]} alt={game.opponent} className="team-logo" />
-                      )}
-                      {game.opponent}
-                    </div>
-                  </td>
-                  <td className="venue-cell">
-                    {VENUE_MAPS[game.venue] ? (
-                      <a href={VENUE_MAPS[game.venue]} target="_blank" rel="noopener noreferrer" className="venue-link">
-                        {game.venue}
-                      </a>
-                    ) : game.venue}
-                  </td>
-                  <td>{game.time}</td>
-                </tr>
+        <div className="cop-right-panel">
+          <div className="cop-notes-card">
+            <div className="cop-notes-head">
+              <span className="cop-upcoming-label">UPCOMING GAMES</span>
+              <span className="section-count" style={{ fontSize: 12 }}>{upcoming.length}</span>
+            </div>
+            <div className="upcoming-games-table">
+              <div className="ugt-row ugt-header">
+                <span>Date</span><span>H/A</span><span>Opponent</span><span>Time (NZT)</span>
+              </div>
+              {upcoming.slice(0, 5).map((game, i) => (
+                <div key={i} className="ugt-row">
+                  <span className="ugt-date">{game.date.replace(/, \d{4}$/, "")}</span>
+                  <span className={`ha-badge ${game.home ? "ha-badge-home" : "ha-badge-away"}`}>{game.home ? "H" : "A"}</span>
+                  <span className="ugt-opponent">
+                    {TEAM_LOGOS[game.opponent] && <img src={TEAM_LOGOS[game.opponent]} alt="" className="ugt-logo" />}
+                    {game.opponent}
+                  </span>
+                  <span>{game.time}</span>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+            <a className="cop-link" href="#" style={{ display: "block", marginTop: 12 }}>View Full Schedule ›</a>
+          </div>
+
+          <div className="cop-notes-card">
+            <span className="cop-upcoming-label">SEASON SUMMARY</span>
+            <div className="season-summary-list">
+              <div className="ss-row"><span>Home Record</span><strong>0 - 0</strong></div>
+              <div className="ss-row"><span>Away Record</span><strong>0 - 0</strong></div>
+              <div className="ss-row"><span>Points For</span><strong>0.0</strong></div>
+              <div className="ss-row"><span>Points Against</span><strong>0.0</strong></div>
+              <div className="ss-row"><span>Streak</span><strong>–</strong></div>
+            </div>
+            <a className="cop-link cop-view-report" href="#">
+              <svg viewBox="0 0 16 16" fill="none" width="12" height="12" stroke="currentColor" strokeWidth="1.5"><path d="M2 14V8M7 14V4M12 14V9"/></svg>
+              View Full Stats ›
+            </a>
+          </div>
         </div>
       </div>
     </div>
