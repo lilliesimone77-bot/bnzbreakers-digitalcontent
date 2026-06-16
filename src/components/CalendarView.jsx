@@ -1,189 +1,302 @@
-import { useState } from "react";
-import ContentModal from "./ContentModal";
+import { useState, useEffect, useRef } from "react";
+import { GAME_MAP } from "../data/schedule";
+import igLogo from "../assets/instagram-logo.png";
+import ttLogo from "../assets/tiktok-logo.png";
+import fbLogo from "../assets/facebook-logo.png";
+import liLogo from "../assets/linkedin-logo.png";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const TYPE_COLORS = {
-  "Blog Post": "#6366f1", "Social Media": "#ec4899", "Video": "#ef4444",
-  "Newsletter": "#f59e0b", "Infographic": "#10b981", "Podcast": "#8b5cf6",
+/* All months Jun 2026 → Feb 2027 */
+const MONTHS = (() => {
+  const out = [];
+  let cur = new Date(2026, 5, 1);
+  while (cur <= new Date(2027, 1, 28)) {
+    out.push(new Date(cur));
+    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+  }
+  return out;
+})();
+
+const EVENT_COLORS = {
+  game:              "#33B3D1",
+  instagram:         "#E1306C",
+  tiktok:            "#fe2c55",
+  facebook:          "#1877F2",
+  linkedin:          "#0A66C2",
+  deadline:          "#ef4444",
+  launch:            "#10b981",
+  meeting_internal:  "#8b5cf6",
+  meeting_external:  "#f59e0b",
 };
 
-const PLATFORM_COLORS = {
-  instagram: "#E1306C", tiktok: "#010101", facebook: "#1877F2", linkedin: "#0A66C2",
-};
+const PLATFORM_LOGOS   = { instagram: igLogo, tiktok: ttLogo, facebook: fbLogo, linkedin: liLogo };
+const PLATFORM_LABELS  = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", linkedin: "LinkedIn" };
 
-const PLATFORM_LABELS = {
-  instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", linkedin: "LinkedIn",
-};
+const DEFAULT_LAUNCH_DATES = [
+  { id: 1, title: "Season Opener Campaign",   date: "2026-09-15" },
+  { id: 2, title: "New Jersey Reveal",          date: "2026-10-20" },
+  { id: 3, title: "Fan Appreciation Campaign",  date: "2026-12-01" },
+  { id: 4, title: "Playoffs Awareness Push",    date: "2027-01-15" },
+];
 
-const InstagramIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" width="14" height="14">
-    <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
-  </svg>
-);
-const TikTokIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
-  </svg>
-);
-const FacebookIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-    <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.97h-1.513c-1.491 0-1.956.93-1.956 1.883v2.27h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
-  </svg>
-);
-const LinkedInIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-  </svg>
-);
+const DEFAULT_MEETINGS = [
+  { id: 1, title: "Sponsor Review",           date: "2026-07-10", type: "internal" },
+  { id: 2, title: "Brand Partner Briefing",   date: "2026-08-05", type: "external" },
+  { id: 3, title: "Content Strategy Session", date: "2026-09-08", type: "internal" },
+  { id: 4, title: "Media Partnership Call",   date: "2026-10-15", type: "external" },
+  { id: 5, title: "Season Debrief",           date: "2027-02-20", type: "internal" },
+];
 
-const PLATFORM_ICONS = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, linkedin: LinkedInIcon };
+export default function CalendarView({ content, socialPosts }) {
+  const today = new Date();
 
-function DayDetailModal({ dateStr, socialPostsOnDay, onClose }) {
-  const label = new Date(dateStr + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const [launchDates] = useState(() => {
+    try { const s = localStorage.getItem("breakers-launch-dates"); if (s) return JSON.parse(s); } catch {}
+    return DEFAULT_LAUNCH_DATES;
+  });
+  const [meetings] = useState(() => {
+    try { const s = localStorage.getItem("breakers-meetings"); if (s) return JSON.parse(s); } catch {}
+    return DEFAULT_MEETINGS;
+  });
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [hoverSub, setHoverSub]       = useState(null); // "social" | "meetings"
+  const filterRef = useRef();
+
+  const [filters, setFilters] = useState({
+    gameDays:    true,
+    social:      { instagram: true, tiktok: true, facebook: true, linkedin: true },
+    deadlines:   true,
+    launchDates: true,
+    meetings:    { internal: true, external: true },
+  });
+
+  /* Close filter dropdown on outside click */
+  useEffect(() => {
+    const handler = (e) => { if (filterRef.current && !filterRef.current.contains(e.target)) setFiltersOpen(false); };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const toggleFilter    = (k)  => setFilters(f => ({ ...f, [k]: !f[k] }));
+  const toggleSocial    = (p)  => setFilters(f => ({ ...f, social:   { ...f.social,   [p]: !f.social[p] } }));
+  const toggleMeeting   = (t)  => setFilters(f => ({ ...f, meetings: { ...f.meetings, [t]: !f.meetings[t] } }));
+  const allSocialOn     = Object.values(filters.social).every(Boolean);
+  const allMeetingsOn   = Object.values(filters.meetings).every(Boolean);
+  const toggleAllSocial   = () => { const v = !allSocialOn;   setFilters(f => ({ ...f, social:   Object.fromEntries(Object.keys(f.social).map(k   => [k, v])) })); };
+  const toggleAllMeetings = () => { const v = !allMeetingsOn; setFilters(f => ({ ...f, meetings: Object.fromEntries(Object.keys(f.meetings).map(k => [k, v])) })); };
+
+  const getEvents = (dateStr) => {
+    const ev = [];
+
+    /* Game Days */
+    if (filters.gameDays) {
+      const d = new Date(dateStr + "T12:00");
+      const game = GAME_MAP[`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`];
+      if (game) ev.push({ type: "game", color: EVENT_COLORS.game, label: `${game.home ? "HOME" : "AWAY"} · ${game.opponent.split(" ").slice(-1)[0]}` });
+    }
+
+    /* Social Posts */
+    for (const platform of ["instagram", "tiktok", "facebook", "linkedin"]) {
+      if (!filters.social[platform]) continue;
+      (socialPosts?.[platform] || [])
+        .filter(p => p.status === "scheduled" && p.scheduledDate === dateStr)
+        .forEach(post => ev.push({ type: "social", platform, color: EVENT_COLORS[platform], label: post.title || "Untitled" }));
+    }
+
+    /* Deadlines */
+    if (filters.deadlines) {
+      (content || []).filter(item => item.dueDate === dateStr)
+        .forEach(item => ev.push({ type: "deadline", color: EVENT_COLORS.deadline, label: item.title || "Deadline" }));
+    }
+
+    /* Launch Dates */
+    if (filters.launchDates) {
+      launchDates.filter(l => l.date === dateStr)
+        .forEach(l => ev.push({ type: "launch", color: EVENT_COLORS.launch, label: l.title }));
+    }
+
+    /* Meetings */
+    meetings.filter(m => m.date === dateStr).forEach(m => {
+      if (m.type === "internal" && !filters.meetings.internal) return;
+      if (m.type === "external" && !filters.meetings.external) return;
+      const color = m.type === "internal" ? EVENT_COLORS.meeting_internal : EVENT_COLORS.meeting_external;
+      ev.push({ type: "meeting", meetingType: m.type, color, label: m.title });
+    });
+
+    return ev;
+  };
+
+  /* Icon per event type */
+  const EventIcon = ({ ev }) => {
+    if (ev.type === "social" && ev.platform)
+      return <img src={PLATFORM_LOGOS[ev.platform]} alt="" width="10" height="10" style={{ borderRadius:2, flexShrink:0 }}/>;
+    if (ev.type === "game")
+      return <span className="mc-ev-dot" style={{ background: ev.color }}/>;
+    if (ev.type === "deadline")
+      return <span className="mc-ev-icon" style={{ color: ev.color }}>!</span>;
+    if (ev.type === "launch")
+      return <span className="mc-ev-icon">🚀</span>;
+    if (ev.type === "meeting")
+      return <span className="mc-ev-icon" style={{ color: ev.color }}>●</span>;
+    return null;
+  };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal day-detail-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>{label}</h2>
-          <button className="modal-close" onClick={onClose}>✕</button>
+    <div className="mc-page">
+
+      {/* ── Header ── */}
+      <div className="mc-header">
+        <div>
+          <h1 className="mc-title">MASTER CALENDAR</h1>
+          <p className="mc-sub">Full business overview · June 2026 – February 2027</p>
         </div>
-        <div className="modal-body" style={{ gap: 16 }}>
-          {socialPostsOnDay.length === 0 && (
-            <p style={{ color: "var(--text-muted)", textAlign: "center", padding: "24px 0" }}>No scheduled posts for this day.</p>
-          )}
-          {socialPostsOnDay.map(({ platform, post }) => {
-            const Icon = PLATFORM_ICONS[platform];
-            const color = PLATFORM_COLORS[platform];
-            return (
-              <div key={`${platform}-${post.id}`} className="day-post-card" style={{ borderLeft: `3px solid ${color}` }}>
-                <div className="day-post-platform" style={{ color }}>
-                  <Icon /> {PLATFORM_LABELS[platform]}
-                  {post.scheduledTime && <span className="day-post-time">· {post.scheduledTime}</span>}
-                  <span className="day-post-type" style={{ background: `${color}18`, color }}>{post.type}</span>
-                </div>
-                <div className="day-post-title">{post.title || "Untitled"}</div>
-                {post.caption && <div className="day-post-caption">{post.caption}</div>}
-                {post.images && post.images.length > 0 && (
-                  <div className="day-post-images">
-                    {post.images.map((img) => (
-                      <img key={img.id} src={img.url} alt={img.name} className="day-post-img-thumb" />
+
+        {/* ── Filters ── */}
+        <div className="mc-filter-wrap" ref={filterRef}>
+          <button className="mc-filter-btn" onClick={() => setFiltersOpen(o => !o)}>
+            <svg viewBox="0 0 20 20" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.8"><path d="M3 5h14M6 10h8M9 15h2"/></svg>
+            Filters
+            <svg viewBox="0 0 10 6" fill="currentColor" width="9" height="9"><path d={filtersOpen ? "M9 5L5 1 1 5" : "M1 1l4 4 4-4"}/></svg>
+          </button>
+
+          {filtersOpen && (
+            <div className="mc-filter-dropdown">
+              <div className="mc-filter-heading">Filter By</div>
+
+              {/* Game Days */}
+              <div className="mc-filter-row">
+                <label className="mc-filter-label">
+                  <input type="checkbox" className="mc-cb" checked={filters.gameDays} onChange={() => toggleFilter("gameDays")}/>
+                  <span className="mc-dot" style={{ background: EVENT_COLORS.game }}/>
+                  Game Days
+                </label>
+              </div>
+
+              {/* Social Posts */}
+              <div className="mc-filter-row mc-filter-has-sub"
+                onMouseEnter={() => setHoverSub("social")}
+                onMouseLeave={() => setHoverSub(null)}>
+                <label className="mc-filter-label">
+                  <input type="checkbox" className="mc-cb" checked={allSocialOn} onChange={toggleAllSocial}/>
+                  <span className="mc-dot" style={{ background: EVENT_COLORS.instagram }}/>
+                  Social Posts
+                  <span className="mc-arrow">›</span>
+                </label>
+                {hoverSub === "social" && (
+                  <div className="mc-sub-panel">
+                    <div className="mc-sub-heading">Platform</div>
+                    {["instagram","tiktok","facebook","linkedin"].map(p => (
+                      <label key={p} className="mc-filter-label mc-sub-item">
+                        <input type="checkbox" className="mc-cb" checked={filters.social[p]} onChange={() => toggleSocial(p)}/>
+                        <img src={PLATFORM_LOGOS[p]} alt={p} width="14" height="14" style={{ borderRadius:3, flexShrink:0 }}/>
+                        {PLATFORM_LABELS[p]}
+                      </label>
                     ))}
                   </div>
                 )}
-                {post.images && post.images.length === 0 && (
-                  <div className="day-post-no-img">No media attached yet</div>
+              </div>
+
+              {/* Deadlines */}
+              <div className="mc-filter-row">
+                <label className="mc-filter-label">
+                  <input type="checkbox" className="mc-cb" checked={filters.deadlines} onChange={() => toggleFilter("deadlines")}/>
+                  <span className="mc-dot" style={{ background: EVENT_COLORS.deadline }}/>
+                  Deadlines
+                </label>
+              </div>
+
+              {/* Launch Dates */}
+              <div className="mc-filter-row">
+                <label className="mc-filter-label">
+                  <input type="checkbox" className="mc-cb" checked={filters.launchDates} onChange={() => toggleFilter("launchDates")}/>
+                  <span className="mc-dot" style={{ background: EVENT_COLORS.launch }}/>
+                  Launch Dates
+                </label>
+              </div>
+
+              {/* Meetings */}
+              <div className="mc-filter-row mc-filter-has-sub"
+                onMouseEnter={() => setHoverSub("meetings")}
+                onMouseLeave={() => setHoverSub(null)}>
+                <label className="mc-filter-label">
+                  <input type="checkbox" className="mc-cb" checked={allMeetingsOn} onChange={toggleAllMeetings}/>
+                  <span className="mc-dot" style={{ background: EVENT_COLORS.meeting_internal }}/>
+                  Meetings
+                  <span className="mc-arrow">›</span>
+                </label>
+                {hoverSub === "meetings" && (
+                  <div className="mc-sub-panel">
+                    <div className="mc-sub-heading">Type</div>
+                    <label className="mc-filter-label mc-sub-item">
+                      <input type="checkbox" className="mc-cb" checked={filters.meetings.internal} onChange={() => toggleMeeting("internal")}/>
+                      <span className="mc-dot" style={{ background: EVENT_COLORS.meeting_internal }}/>
+                      Internal
+                    </label>
+                    <label className="mc-filter-label mc-sub-item">
+                      <input type="checkbox" className="mc-cb" checked={filters.meetings.external} onChange={() => toggleMeeting("external")}/>
+                      <span className="mc-dot" style={{ background: EVENT_COLORS.meeting_external }}/>
+                      External
+                    </label>
+                  </div>
                 )}
               </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function CalendarView({ content, setContent, socialPosts }) {
-  const today = new Date();
-  const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
-  const [editing, setEditing] = useState(null);
-  const [dayDetail, setDayDetail] = useState(null);
-
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cells = [];
-  for (let i = 0; i < firstDay; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-
-  const dateStr = (day) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-  const contentOnDay = (day) => content.filter((i) => i.dueDate === dateStr(day));
-
-  const socialOnDay = (day) => {
-    const ds = dateStr(day);
-    const results = [];
-    if (!socialPosts) return results;
-    for (const platform of ["instagram", "tiktok", "facebook", "linkedin"]) {
-      (socialPosts[platform] || [])
-        .filter((p) => p.status === "scheduled" && p.scheduledDate === ds)
-        .forEach((post) => results.push({ platform, post }));
-    }
-    return results;
-  };
-
-  const save = (form) => { setContent((c) => c.map((i) => (i.id === form.id ? form : i))); setEditing(null); };
-  const del = (id) => { setContent((c) => c.filter((i) => i.id !== id)); setEditing(null); };
-  const monthLabel = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const isToday = (day) => day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
-
-  const handleDayClick = (day) => {
-    const sp = socialOnDay(day);
-    if (sp.length > 0) setDayDetail({ dateStr: dateStr(day), socialPostsOnDay: sp });
-  };
-
-  return (
-    <div className="calendar-view">
-      <div className="view-header">
-        <div>
-          <h1>Content Calendar</h1>
-          <p className="view-subtitle">All scheduled social posts in one view — click a date to see details</p>
-        </div>
-        <div className="calendar-nav">
-          <button className="btn btn-ghost" onClick={() => setViewDate(new Date(year, month - 1, 1))}>‹</button>
-          <span className="month-label">{monthLabel}</span>
-          <button className="btn btn-ghost" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="cal-legend">
-        {["instagram", "tiktok", "facebook", "linkedin"].map((p) => {
-          const Icon = PLATFORM_ICONS[p];
+      {/* ── Legend ── */}
+      <div className="mc-legend">
+        {[
+          { label: "Game Day",          color: EVENT_COLORS.game },
+          { label: "Social Post",       color: EVENT_COLORS.instagram },
+          { label: "Deadline",          color: EVENT_COLORS.deadline },
+          { label: "Launch Date",       color: EVENT_COLORS.launch },
+          { label: "Internal Meeting",  color: EVENT_COLORS.meeting_internal },
+          { label: "External Meeting",  color: EVENT_COLORS.meeting_external },
+        ].map(l => (
+          <span key={l.label} className="mc-legend-item">
+            <span className="mc-dot" style={{ background: l.color }}/>
+            {l.label}
+          </span>
+        ))}
+      </div>
+
+      {/* ── Months (scrollable) ── */}
+      <div className="mc-months">
+        {MONTHS.map(monthDate => {
+          const yr  = monthDate.getFullYear();
+          const mo  = monthDate.getMonth();
+          const lbl = monthDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+          const firstDow = (new Date(yr, mo, 1).getDay() + 6) % 7;
+          const dim = new Date(yr, mo + 1, 0).getDate();
+          const cells = [];
+          for (let i = 0; i < firstDow; i++) cells.push(null);
+          for (let d = 1; d <= dim; d++) cells.push(d);
+          const ds      = d => `${yr}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+          const isTdy   = d => d === today.getDate() && mo === today.getMonth() && yr === today.getFullYear();
+
           return (
-            <span key={p} className="cal-legend-item" style={{ color: PLATFORM_COLORS[p] }}>
-              <Icon /> {PLATFORM_LABELS[p]}
-            </span>
-          );
-        })}
-      </div>
-
-      <div className="calendar-grid">
-        {DAYS.map((d) => <div key={d} className="calendar-day-header">{d}</div>)}
-        {cells.map((day, i) => {
-          const items = day ? contentOnDay(day) : [];
-          const social = day ? socialOnDay(day) : [];
-          const clickable = social.length > 0;
-          return (
-            <div
-              key={i}
-              className={`calendar-cell ${day ? "" : "empty"} ${isToday(day) ? "today" : ""} ${clickable ? "has-social" : ""}`}
-              onClick={() => day && clickable && handleDayClick(day)}
-            >
-              {day && <span className="cell-day">{day}</span>}
-              <div className="cell-items">
-                {items.map((item) => (
-                  <button
-                    key={item.id}
-                    className="cell-item"
-                    style={{ borderLeft: `3px solid ${TYPE_COLORS[item.type] || "#6b7280"}` }}
-                    onClick={(e) => { e.stopPropagation(); setEditing(item); }}
-                  >
-                    {item.title}
-                  </button>
-                ))}
-                {social.map(({ platform, post }) => {
-                  const Icon = PLATFORM_ICONS[platform];
-                  const color = PLATFORM_COLORS[platform];
+            <div key={`${yr}-${mo}`} className="mc-month-block">
+              <div className="mc-month-label">{lbl}</div>
+              <div className="mc-grid">
+                {DAYS.map(d => <div key={d} className="mc-day-hdr">{d}</div>)}
+                {cells.map((day, i) => {
+                  const events = day ? getEvents(ds(day)) : [];
                   return (
-                    <div key={`${platform}-${post.id}`} className="cell-social-chip" style={{ borderLeft: `3px solid ${color}`, color }}>
-                      <span className="cell-social-icon"><Icon /></span>
-                      <span className="cell-social-title">{post.title || "Untitled"}</span>
+                    <div key={i} className={`mc-cell ${!day ? "mc-cell-empty" : ""} ${isTdy(day) ? "mc-cell-today" : ""}`}>
+                      {day && <span className="mc-cell-num">{day}</span>}
+                      <div className="mc-cell-events">
+                        {events.map((ev, ei) => (
+                          <div key={ei} className="mc-event"
+                            style={{ background:`${ev.color}15`, color:ev.color, borderLeft:`3px solid ${ev.color}` }}>
+                            <EventIcon ev={ev}/>
+                            <span className="mc-event-label">{ev.label}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   );
                 })}
@@ -192,17 +305,6 @@ export default function CalendarView({ content, setContent, socialPosts }) {
           );
         })}
       </div>
-
-      {editing && (
-        <ContentModal item={editing} onClose={() => setEditing(null)} onSave={save} onDelete={del} />
-      )}
-      {dayDetail && (
-        <DayDetailModal
-          dateStr={dayDetail.dateStr}
-          socialPostsOnDay={dayDetail.socialPostsOnDay}
-          onClose={() => setDayDetail(null)}
-        />
-      )}
     </div>
   );
 }
