@@ -22,7 +22,7 @@ button { cursor: pointer; font-family: inherit; font-size: 14px; }
 input, select, textarea { font-family: inherit; font-size: 14px; color: var(--text); }
 
 /* ─── Layout ─── */
-.app { display: flex; height: 100vh; overflow: hidden; }
+.app { display: flex; height: 100vh; overflow: hidden; zoom: 0.85; }
 .main { flex: 1; overflow-y: auto; background: var(--bg); }
 
 /* ─── Sidebar ─── */
@@ -757,7 +757,7 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 .cop-light { background: var(--bg) !important; }
 
 /* ── Header: white bg, banner photo bleeding right, fading to white on left ── */
-.cop-header { position: relative; height: 170px; overflow: hidden; border-radius: 0 0 16px 16px; background: #fff; border: 6px solid #0a0a0a; }
+.cop-header { position: relative; height: 170px; overflow: hidden; border-radius: 0 0 16px 16px; background: #fff; }
 .cop-header-img { position: absolute; top: 0; right: 0; height: 100%; width: 75%; object-fit: cover; object-position: center 20%; filter: grayscale(0.3); }
 .cop-header-fade {
   position: absolute; inset: 0;
