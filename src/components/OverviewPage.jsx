@@ -726,9 +726,12 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
         <UpcomingPosts socialPosts={socialPosts} />
       </div>
 
-      {/* ── 3 stat boxes ── */}
+      {/* ── 3 stat boxes (condensed to 2/3 width) ── */}
       <div className="cop-stats-wrap">
-        <StatsRow socialPosts={socialPosts} />
+        <span className="cop-upcoming-label">POST STATUS</span>
+        <div className="cop-stats-condensed">
+          <StatsRow socialPosts={socialPosts} />
+        </div>
       </div>
 
       {/* ── Calendar + right panel ── */}

@@ -777,6 +777,8 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 
 /* ── 3 stat boxes ── */
 .cop-stats-wrap { padding: 20px 24px 0; }
+.cop-stats-wrap .cop-upcoming-label { display: block; margin-bottom: 12px; }
+.cop-stats-condensed { width: 66.6%; }
 .cop-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .cop-stat-card {
   display: flex; align-items: center; gap: 14px;
