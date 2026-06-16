@@ -762,11 +762,17 @@ input, select, textarea { font-family: inherit; font-size: 14px; color: var(--te
 
 /* ── Header: white bg, banner photo bleeding right, fading to white on left ── */
 .cop-header { position: relative; height: 170px; overflow: hidden; border-radius: 0 0 16px 16px; background: #fff; border: 6px solid #0a0a0a; }
-.cop-header-img { position: absolute; top: 0; right: 0; height: 100%; width: 75%; object-fit: cover; object-position: center 25%; filter: grayscale(0.3); }
-.cop-header-fade { position: absolute; inset: 0; background: linear-gradient(to right, #f3f4f6 28%, rgba(243,244,246,0.7) 45%, transparent 70%); }
+.cop-header-img { position: absolute; top: 0; right: 0; height: 100%; width: 75%; object-fit: cover; object-position: center 20%; filter: grayscale(0.3); }
+.cop-header-fade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, #f3f4f6 28%, rgba(243,244,246,0.7) 45%, transparent 70%),
+    linear-gradient(to bottom, rgba(243,244,246,0.55), transparent 30%, transparent 70%, rgba(243,244,246,0.55)),
+    linear-gradient(to right, transparent 96%, rgba(243,244,246,0.5));
+}
 .cop-header-content { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; padding: 0 32px; }
-.cop-header-title { font-size: 26px; font-weight: 800; color: #111827; margin: 0; letter-spacing: 0.5px; text-transform: uppercase; }
-.cop-header-sub { font-size: 11px; color: #9ca3af; margin-top: 6px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+.cop-header-title { font-family: Arial, Helvetica, "Segoe UI", sans-serif; font-size: 28px; font-weight: 900; color: #111827; margin: 0; letter-spacing: -0.3px; text-transform: uppercase; }
+.cop-header-sub { font-family: Arial, Helvetica, "Segoe UI", sans-serif; font-size: 11px; color: #9ca3af; margin-top: 7px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; }
 .cop-header-actions { position: absolute; top: 24px; right: 28px; z-index: 2; display: flex; gap: 10px; }
 .cop-btn-primary { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 11px 18px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; }
 .cop-btn-primary:hover { background: #1d4ed8; }

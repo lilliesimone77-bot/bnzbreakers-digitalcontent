@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import ContentModal from "./ContentModal";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
-import teamBanner from "../assets/content-ops-banner.jpg";
+import teamBanner from "../assets/team-banner.jpg";
 import igLogo from "../assets/instagram-logo.png";
 import ttLogo from "../assets/tiktok-logo.png";
 import fbLogo from "../assets/facebook-logo.png";
