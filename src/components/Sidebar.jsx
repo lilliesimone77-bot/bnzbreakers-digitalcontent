@@ -134,7 +134,7 @@ export default function Sidebar({ view, setView }) {
         <div className="nav-section-label">Sponsors</div>
         {navBtn("sponsor-campaigns", "Campaigns", CampaignsIcon)}
         {navBtn("sponsor-content",   "Content",   ContentIcon)}
-        {navBtn("sponsor-calendar",  "Calendar",  CalendarIcon)}
+        {navBtn("sponsor-calendar",  "Timeline",  CalendarIcon)}
 
         <div className="nav-section-label">Processes</div>
         {navBtn("ideation",  "Ideation", IdeationIcon)}
