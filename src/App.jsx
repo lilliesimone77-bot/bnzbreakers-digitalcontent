@@ -8,6 +8,7 @@ import PlayersView from "./components/PlayersView";
 import TodoView from "./components/TodoView";
 import TeamView from "./components/TeamView";
 import SocialView from "./components/SocialView";
+import CalendarView from "./components/CalendarView";
 import { initialContent, initialSocialPosts } from "./data/initialData";
 import "./App.css";
 
@@ -35,6 +36,7 @@ export default function App() {
       <main className="main">
         {view === "home" && <HomePage />}
         {view === "kanban" && <OverviewPage content={content} setContent={setContent} socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />}
+        {view === "master-calendar" && <CalendarView content={content} setContent={setContent} socialPosts={socialPosts} />}
         {view === "ideation" && <BacklogView />}
         {view === "insights" && <InsightsView />}
         {view === "players" && <PlayersView />}

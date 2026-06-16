@@ -123,7 +123,8 @@ export default function Sidebar({ view, setView }) {
       <nav className="sidebar-nav">
         {navBtn("home",    "Home",             HomeIcon)}
         {navBtn("players", "Players",          PlayersIcon)}
-        {navBtn("kanban",  "Content Overview", BasketballIcon)}
+        {navBtn("kanban",    "Content Overview",  BasketballIcon)}
+        {navBtn("master-calendar", "Master Calendar", CalendarIcon)}
 
         <div className="nav-section-label">Social Channels</div>
         {navBtn("instagram", "Instagram", InstagramIcon, "#E1306C")}
