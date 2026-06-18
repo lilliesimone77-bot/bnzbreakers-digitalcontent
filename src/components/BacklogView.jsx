@@ -61,7 +61,11 @@ function VideoNode({ item, onDragStart, onResizeStart, onDelete, isActive }) {
 }
 
 export default function BacklogView() {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(() => {
+    try { const s = localStorage.getItem("breakers-backlog"); if (s) return JSON.parse(s); } catch {}
+    return [];
+  });
+  useEffect(() => { localStorage.setItem("breakers-backlog", JSON.stringify(items)); }, [items]);
   const [zoom, setZoom] = useState(0.6);
   const [drag, setDrag] = useState(null);
   const outerRef = useRef();

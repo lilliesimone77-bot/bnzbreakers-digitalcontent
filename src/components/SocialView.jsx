@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { schedule, parseDate } from "../data/schedule";
 import teamBanner from "../assets/team-banner.jpg";
 import bnzLogo from "../assets/bnz-breakers-logo.png";
 import igLogo from "../assets/instagram-logo.png";
@@ -7,6 +8,51 @@ import fbLogo from "../assets/facebook-logo.png";
 import liLogo from "../assets/linkedin-logo.png";
 
 const PLATFORM_LOGOS = { instagram: igLogo, tiktok: ttLogo, facebook: fbLogo, linkedin: liLogo };
+
+/* White-outline SVG icons for the dark banner */
+const PLATFORM_ICONS_SVG = {
+  instagram: (
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+      <rect x="3" y="3" width="38" height="38" rx="10" stroke="white" strokeWidth="2.5"/>
+      <circle cx="22" cy="22" r="8.5" stroke="white" strokeWidth="2.5"/>
+      <circle cx="32.5" cy="11.5" r="2.2" fill="white"/>
+    </svg>
+  ),
+  tiktok: (
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+      <rect x="2.5" y="2.5" width="39" height="39" rx="8" stroke="white" strokeWidth="2.5"/>
+      {/* stem going down to note head circle */}
+      <path d="M26 9 L26 28 C26 31.5 23 34 19.5 34 C16 34 13 31.5 13 28.5 C13 25.5 15.5 23 19.5 23 C20.5 23 21.5 23.3 22.5 23.8"
+        stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* flag curving right from top of stem */}
+      <path d="M26 9 C26.5 7 29 6 31.5 7 C33.5 7.8 35 9.5 34.5 12 C34 13.5 32.5 14.5 30.5 14.5"
+        stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  ),
+  facebook: (
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+      <rect x="2.5" y="2.5" width="39" height="39" rx="8" stroke="white" strokeWidth="2.5"/>
+      {/* f — vertical stem with top curve */}
+      <path d="M22 33 L22 17 C22 12.5 25.5 10 29.5 11"
+        stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* f — crossbar */}
+      <path d="M17 23.5 L28 23.5"
+        stroke="white" strokeWidth="3" strokeLinecap="round"/>
+    </svg>
+  ),
+  linkedin: (
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+      {/* rounded square */}
+      <rect x="2.5" y="2.5" width="39" height="39" rx="8" stroke="white" strokeWidth="2.5"/>
+      {/* i — dot */}
+      <circle cx="13.5" cy="13.5" r="2.5" fill="white"/>
+      {/* i — stem */}
+      <rect x="11" y="18" width="5" height="14" rx="0.5" fill="white"/>
+      {/* n — full shape as one closed path */}
+      <path d="M20 18 L25 18 L25 20.5 C26 19 27.5 18 29.5 18 C33 18 34 20.5 34 23.5 L34 32 L29 32 L29 24.5 C29 23 28.5 22 27 22 C25.5 22 25 23.2 25 24.5 L25 32 L20 32 Z" fill="white"/>
+    </svg>
+  ),
+};
 
 const TYPE_CHIP_COLORS = {
   "Reel":     "#7c3aed",
@@ -97,13 +143,39 @@ const BookmarkIcon  = () => <svg viewBox="0 0 24 24" fill="none" width="22" heig
 const PLATFORM_ICONS = { instagram: InstagramIcon, tiktok: TikTokIcon, facebook: FacebookIcon, linkedin: LinkedInIcon };
 
 /* ─── Image drop zone ─── */
+function compressImage(file, maxPx = 800, quality = 0.6) {
+  return new Promise((resolve) => {
+    if (!file.type.startsWith("image/")) {
+      resolve({ id: Date.now() + Math.random(), name: file.name, url: URL.createObjectURL(file) });
+      return;
+    }
+    const img = new Image();
+    const src = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(src);
+      let { width, height } = img;
+      if (width > maxPx || height > maxPx) {
+        if (width > height) { height = Math.round(height * maxPx / width); width = maxPx; }
+        else { width = Math.round(width * maxPx / height); height = maxPx; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      resolve({ id: Date.now() + Math.random(), name: file.name, url: canvas.toDataURL("image/jpeg", quality) });
+    };
+    img.src = src;
+  });
+}
+
 function ImageDropZone({ images, onImagesChange }) {
   const [over, setOver] = useState(false);
   const ref = useRef();
-  const add = (files) => {
-    const items = Array.from(files)
-      .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"))
-      .map((f) => ({ id: Date.now() + Math.random(), name: f.name, url: URL.createObjectURL(f) }));
+  const add = async (files) => {
+    const items = await Promise.all(
+      Array.from(files)
+        .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"))
+        .map((f) => compressImage(f))
+    );
     onImagesChange([...images, ...items]);
   };
   return (
@@ -136,6 +208,11 @@ function ImageDropZone({ images, onImagesChange }) {
 
 /* ─── Feed mockup ─── */
 function FeedMockup({ post, platform, config, onClose }) {
+  const [imgIdx, setImgIdx] = useState(0);
+  const images = post.images || [];
+  const totalImgs = images.length;
+  const prevImg = (e) => { e.stopPropagation(); setImgIdx(i => (i - 1 + totalImgs) % totalImgs); };
+  const nextImg = (e) => { e.stopPropagation(); setImgIdx(i => (i + 1) % totalImgs); };
   const PlatformIcon = PLATFORM_ICONS[platform];
   const isInsta = platform === "instagram" || platform === "tiktok";
   const today = new Date();
@@ -165,10 +242,17 @@ function FeedMockup({ post, platform, config, onClose }) {
               </div>
               <div className="mockup-dots">•••</div>
             </div>
-            <div className="mockup-img-wrap">
-              {post.images && post.images.length > 0 ? (
-                <><img src={post.images[0].url} alt="Post" className="mockup-post-img"/>
-                  {post.type === "Carousel" && post.images.length > 1 && <div className="mockup-carousel-pill">1/{post.images.length}</div>}
+            <div className="mockup-img-wrap" style={{ position:"relative" }}>
+              {totalImgs > 0 ? (
+                <>
+                  <img src={images[imgIdx].url} alt="Post" className="mockup-post-img"/>
+                  {totalImgs > 1 && (
+                    <>
+                      <button className="mockup-nav-btn mockup-nav-prev" onClick={prevImg}>‹</button>
+                      <button className="mockup-nav-btn mockup-nav-next" onClick={nextImg}>›</button>
+                      <div className="mockup-carousel-pill">{imgIdx + 1}/{totalImgs}</div>
+                    </>
+                  )}
                 </>
               ) : (
                 <div className="mockup-img-empty">
@@ -196,15 +280,16 @@ function FeedMockup({ post, platform, config, onClose }) {
 }
 
 /* ─── New post modal ─── */
-function NewPostModal({ config, platform, onSave, onClose }) {
+function NewPostModal({ config, platform, onSave, onClose, initialPost }) {
   const PlatformIcon = PLATFORM_ICONS[platform];
-  const [type, setType]     = useState(config.types[0]);
-  const [status, setStatus] = useState("draft");
-  const [title, setTitle]   = useState("");
-  const [caption, setCaption] = useState("");
-  const [images, setImages] = useState([]);
-  const [date, setDate]     = useState("");
-  const [time, setTime]     = useState("");
+  const isEdit = !!initialPost;
+  const [type, setType]     = useState(initialPost?.type || config.types[0]);
+  const [status, setStatus] = useState(initialPost?.status || "draft");
+  const [title, setTitle]   = useState(initialPost?.title || "");
+  const [caption, setCaption] = useState(initialPost?.caption || "");
+  const [images, setImages] = useState(initialPost?.images || []);
+  const [date, setDate]     = useState(initialPost?.scheduledDate || "");
+  const [time, setTime]     = useState(initialPost?.scheduledTime || "");
   const statuses = [
     { value: "draft",             label: "Draft",             color: "#94a3b8" },
     { value: "awaiting_approval", label: "Awaiting Approval", color: "#f59e0b" },
@@ -216,7 +301,7 @@ function NewPostModal({ config, platform, onSave, onClose }) {
         <div className="modal-header">
           <div style={{ display:"flex", alignItems:"center", gap:9 }}>
             <span style={{ color:config.color }}><PlatformIcon size={17}/></span>
-            <h2>New Post</h2>
+            <h2>{isEdit ? "Edit Post" : "New Post"}</h2>
           </div>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
@@ -256,8 +341,8 @@ function NewPostModal({ config, platform, onSave, onClose }) {
           <div className="modal-footer-right">
             <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
             <button className="btn btn-primary" disabled={!title.trim()}
-              onClick={() => onSave({ id:Date.now(), type, title:title.trim(), caption:caption.trim(), images, status, scheduledDate:date, scheduledTime:time })}>
-              Save Post
+              onClick={() => onSave({ id: isEdit ? initialPost.id : Date.now(), type, title:title.trim(), caption:caption.trim(), images, status, scheduledDate:date, scheduledTime:time })}>
+              {isEdit ? "Save Changes" : "Save Post"}
             </button>
           </div>
         </div>
@@ -297,7 +382,7 @@ function ScheduleModal({ post, config, onConfirm, onClose }) {
 }
 
 /* ─── Calendar post action modal ─── */
-function CalPostActionModal({ post, config, onClose, onPreview, onMoveToDraft, onDelete }) {
+function CalPostActionModal({ post, config, onClose, onPreview, onEdit, onMoveToDraft, onDelete }) {
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const dateLabel = post.scheduledDate
     ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.getDate()} ${months[d.getMonth()]}`; })()
@@ -324,6 +409,10 @@ function CalPostActionModal({ post, config, onClose, onPreview, onMoveToDraft, o
           <button className="cal-action-btn" onClick={onPreview}>
             <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M1 10s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="10" cy="10" r="2.5"/></svg>
             Preview post
+          </button>
+          <button className="cal-action-btn" onClick={onEdit}>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M13.5 2.5l4 4-10 10H3.5v-4l10-10z"/><path d="M11 5l4 4"/></svg>
+            Edit post
           </button>
           <button className="cal-action-btn" onClick={onMoveToDraft}>
             <svg viewBox="0 0 20 20" fill="none" width="15" height="15" stroke="currentColor" strokeWidth="1.5"><path d="M3 10h14M9 4l-6 6 6 6"/></svg>
@@ -403,36 +492,31 @@ function UpcomingCard({ post, config, platform, onPreview, onUpdate, onDelete })
     ? (() => { const d = new Date(post.scheduledDate + "T12:00"); return `${d.toLocaleDateString("en-NZ", { weekday:"short", day:"numeric", month:"short" })}${post.scheduledTime ? " at " + post.scheduledTime + " NZT" : ""}`; })()
     : null;
 
+  const games = schedule.map(g => ({ ...g, dateObj: parseDate(g.date) }));
+  const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+  const nextGame = games.filter(g => g.dateObj >= todayDate).sort((a,b) => a.dateObj - b.dateObj)[0];
+  const fmtDate = (ds) => { const d = new Date(ds + "T12:00"); return d.toLocaleDateString("en-NZ", { weekday:"short", day:"numeric", month:"short" }); };
+
   return (
-    <div className="sv-ucard">
-      <div className="sv-ucard-img-wrap">
-        {post.images && post.images.length > 0 ? (
-          <img src={post.images[0].url} alt="" className="sv-ucard-img"/>
-        ) : (
-          <div className="sv-ucard-img-empty">
-            <svg viewBox="0 0 24 24" fill="none" width="32" height="32" stroke="#cbd5e1" strokeWidth="1.2">
-              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#cbd5e1"/><polyline points="21 15 16 10 5 21"/>
-            </svg>
-          </div>
-        )}
-        <img src={PLATFORM_LOGOS[platform]} alt="" className="sv-ucard-platform-badge"/>
+    <div className="cop-upost-card">
+      <div className="cop-upost-img-wrap">
+        {post.images && post.images.length > 0
+          ? <img src={post.images[0].url} alt="" className="cop-upost-img"/>
+          : <div className="cop-upost-img-empty"><svg viewBox="0 0 24 24" fill="none" width="26" height="26" stroke="#d1d5db" strokeWidth="1.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="#d1d5db"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        }
       </div>
-      <div className="sv-ucard-body">
-        <div className={`sv-ucard-status ${isScheduled ? "sv-ucard-scheduled" : "sv-ucard-awaiting"}`}>
-          {isScheduled ? "SCHEDULED" : "AWAITING APPROVAL"}
-        </div>
-        <div className="sv-ucard-title">{post.title || "Untitled"}</div>
-        {dateLabel && (
-          <div className="sv-ucard-date">
-            <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3">
-              <rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/>
-            </svg>
-            {dateLabel}
+      <div className="cop-upost-body">
+        <div className="cop-upost-top-row">
+          <div className="cop-upost-top-left">
+            <span className={`cop-upost-status ${isScheduled ? "cop-status-ready" : "cop-status-pending"}`}>
+              {isScheduled ? "READY TO PUBLISH" : "AWAITING APPROVAL"}
+            </span>
+            {post.type && (
+              <span className="cop-upost-type-badge">{config.label} {post.type}</span>
+            )}
           </div>
-        )}
-        <div className="sv-ucard-actions">
           <div className="sv-ucard-menu-wrap">
-            <button className="sv-ucard-menu-btn" onClick={() => setMenuOpen((o) => !o)}>•••</button>
+            <button className="cop-upost-menu" onClick={() => setMenuOpen(o => !o)}>⋮</button>
             {menuOpen && (
               <div className="sv-ucard-dropdown" onMouseLeave={() => setMenuOpen(false)}>
                 <button onClick={() => { onPreview(post); setMenuOpen(false); }}>Preview</button>
@@ -444,13 +528,28 @@ function UpcomingCard({ post, config, platform, onPreview, onUpdate, onDelete })
             )}
           </div>
         </div>
+        <div className="cop-upost-title">{post.title || "Untitled"}</div>
+        {post.scheduledDate && (
+          <div className="cop-upost-meta">
+            <span>
+              <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3"><rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/></svg>
+              {fmtDate(post.scheduledDate)}
+            </span>
+            {post.scheduledTime && (
+              <span>
+                <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 1.5"/></svg>
+                {post.scheduledTime} NZT
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 /* ─── Platform calendar with type-colored chips ─── */
-function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost }) {
+function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost, onMovePost }) {
   const today = new Date();
   const [view, setView]             = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [createDate, setCreateDate] = useState(null);
@@ -465,6 +564,55 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost 
   const ds       = (d) => `${year}-${String(month + 1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
   const isToday  = (d) => d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
   const dayPosts = (d) => posts.filter((p) => p.status === "scheduled" && p.scheduledDate === ds(d));
+
+  // Drag-and-drop (pointer events — no React state during drag)
+  const dragRef    = useRef(null);
+  const ghostRef   = useRef(null);
+  const dragOverEl = useRef(null);
+
+  const clearDragOver = () => {
+    if (dragOverEl.current) { dragOverEl.current.classList.remove("sv-cal-drag-over"); dragOverEl.current = null; }
+  };
+
+  const startChipDrag = (e, postId, title, chipColor) => {
+    e.preventDefault();
+    dragRef.current = postId;
+    const ghost = document.createElement("div");
+    ghost.textContent = title || "Post";
+    ghost.style.cssText = `position:fixed;pointer-events:none;z-index:9999;background:${chipColor};color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.3);`;
+    document.body.appendChild(ghost);
+    ghostRef.current = ghost;
+
+    const onMove = (ev) => {
+      ghost.style.left = (ev.clientX + 12) + "px";
+      ghost.style.top  = (ev.clientY - 10) + "px";
+      ghost.style.display = "none";
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.display = "";
+      const cell = el && el.closest(".sv-cal-clickable");
+      if (dragOverEl.current !== cell) {
+        clearDragOver();
+        if (cell) { cell.classList.add("sv-cal-drag-over"); dragOverEl.current = cell; }
+      }
+    };
+
+    const onUp = (ev) => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      if (ghostRef.current) { document.body.removeChild(ghostRef.current); ghostRef.current = null; }
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const cell = el && el.closest(".sv-cal-clickable");
+      const newDate = cell && cell.dataset.date;
+      clearDragOver();
+      if (newDate && dragRef.current && onMovePost) {
+        onMovePost(dragRef.current, newDate);
+      }
+      dragRef.current = null;
+    };
+
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  };
 
   return (
     <div className="sv-cal-wrap">
@@ -482,7 +630,8 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost 
           return (
             <div key={i}
               className={`sv-cal-cell ${day ? "sv-cal-clickable" : "sv-cal-empty"} ${isToday(day) ? "sv-cal-today" : ""}`}
-              onClick={() => day && dp.length === 0 && setCreateDate(ds(day))}
+              data-date={day ? ds(day) : undefined}
+              onClick={() => day && setCreateDate(ds(day))}
             >
               {day && <span className="sv-cal-num">{day}</span>}
               <div className="sv-cal-chips">
@@ -491,13 +640,14 @@ function PlatformCalendar({ posts, config, platform, onCreatePost, onActionPost 
                   return (
                     <div key={p.id} className="sv-type-chip"
                       style={{ background:`${tc}15`, color:tc, borderLeft:`3px solid ${tc}` }}
+                      onPointerDown={(e) => startChipDrag(e, p.id, p.title, tc)}
                       onClick={(e) => { e.stopPropagation(); onActionPost(p); }}>
                       <span className="sv-type-chip-label">{(p.type || "POST").toUpperCase()}</span>
                       <span className="sv-type-chip-title">{p.title || "Untitled"}</span>
                     </div>
                   );
                 })}
-                {day && dp.length === 0 && <div className="sv-cal-add-hint">+</div>}
+                {day && <div className="sv-cal-add-hint">+</div>}
               </div>
             </div>
           );
@@ -708,6 +858,7 @@ export default function SocialView({ platform, posts, setPosts }) {
   const [calAction, setCalAction]     = useState(null);
   const [approving, setApproving]     = useState(null);
   const [showNewPost, setShowNewPost] = useState(false);
+  const [editPost, setEditPost]       = useState(null);
 
   const [ideas, setIdeas] = useState(() => {
     try { const s = localStorage.getItem(`breakers-ideas-${platform}`); if (s) return JSON.parse(s); } catch {}
@@ -718,9 +869,10 @@ export default function SocialView({ platform, posts, setPosts }) {
     localStorage.setItem(`breakers-ideas-${platform}`, JSON.stringify(ideas));
   }, [ideas, platform]);
 
+  const todayStr = new Date().toISOString().split("T")[0];
   const upcomingPosts = [...allPosts]
-    .filter((p) => p.status === "awaiting_approval" || p.status === "scheduled")
-    .sort((a, b) => (a.scheduledDate || "").localeCompare(b.scheduledDate || ""))
+    .filter((p) => (p.status === "awaiting_approval" || p.status === "scheduled") && p.scheduledDate >= todayStr)
+    .sort((a, b) => (a.scheduledDate + (a.scheduledTime||"00:00")).localeCompare(b.scheduledDate + (b.scheduledTime||"00:00")))
     .slice(0, 3);
 
   const now = new Date();
@@ -737,6 +889,7 @@ export default function SocialView({ platform, posts, setPosts }) {
   }).length;
 
   const savePost    = (post) => { setPosts((p) => [...(p || []), post]); setShowNewPost(false); };
+  const saveEditPost = (post) => { setPosts((p) => p.map((x) => x.id === post.id ? post : x)); setEditPost(null); };
   const updatePost  = (id, field, value) => setPosts((p) => p.map((x) => x.id === id ? { ...x, [field]:value } : x));
   const deletePost  = (id) => setPosts((p) => p.filter((x) => x.id !== id));
   const moveToDraft = (id) => setPosts((p) => p.map((x) => x.id === id ? { ...x, status:"draft", scheduledDate:"", scheduledTime:"" } : x));
@@ -756,26 +909,25 @@ export default function SocialView({ platform, posts, setPosts }) {
     <div className="social-view">
 
       {/* ── Header banner ── */}
-      <div className="cop-header">
-        <img src={teamBanner} alt="" className="cop-header-img"/>
-        <div className="cop-header-fade"/>
-        <div className="cop-header-content">
-          <div className="sv-header-branding">
-            <div className="sv-header-logo-wrap">
-              <img src={PLATFORM_LOGOS[platform]} alt={config.label} className="sv-header-logo-img"/>
-            </div>
-            <div>
-              <h1 className="cop-header-title">{config.label.toUpperCase()}</h1>
-              <p className="cop-header-sub">PLATFORM OVERVIEW</p>
+      <div className="sv-banner">
+        <img src={teamBanner} alt="" className="sv-banner-bg"/>
+        <div className="sv-banner-overlay"/>
+        <div className="sv-banner-content">
+          <div className="sv-banner-left">
+            <div className="sv-banner-accent-bar"/>
+            <div className="sv-banner-icon">{PLATFORM_ICONS_SVG[platform]}</div>
+            <div className="sv-banner-text">
+              <h1 className="sv-banner-title">{config.label.toUpperCase()}</h1>
+              <p className="sv-banner-sub">PLATFORM OVERVIEW</p>
             </div>
           </div>
-        </div>
-        <div className="cop-header-actions">
-          <button className="cop-btn-primary" onClick={() => setShowNewPost(true)}>+ New Post</button>
-          <button className="cop-btn-secondary">
-            <svg viewBox="0 0 20 20" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.5" style={{ marginRight:5, verticalAlign:"middle" }}><rect x="1" y="3" width="18" height="16" rx="2"/><path d="M1 8h18M6 1v4M14 1v4"/></svg>
-            Content Calendar
-          </button>
+          <div className="sv-banner-actions">
+            <button className="sv-banner-btn-primary" onClick={() => setShowNewPost(true)}>+ NEW POST</button>
+            <button className="sv-banner-btn-ghost">
+              <svg viewBox="0 0 20 20" fill="none" width="13" height="13" stroke="currentColor" strokeWidth="1.6" style={{ marginRight:6, verticalAlign:"middle", flexShrink:0 }}><rect x="1" y="3" width="18" height="16" rx="2"/><path d="M1 8h18M6 1v4M14 1v4"/></svg>
+              CONTENT CALENDAR
+            </button>
+          </div>
         </div>
       </div>
 
@@ -822,18 +974,14 @@ export default function SocialView({ platform, posts, setPosts }) {
         </div>
       </div>
 
-      {/* ── Calendar (left) + Pipeline / Notes / Perf (right) ── */}
-      <div className="cop-mid-row cop-section-pad">
-        <div className="cop-mid-left">
-          <PlatformCalendar posts={allPosts} config={config} platform={platform}
-            onCreatePost={(p) => setPosts((prev) => [...(prev || []), p])}
-            onActionPost={setCalAction}/>
-        </div>
-        <div className="cop-mid-right">
-          <ContentPipeline posts={allPosts} ideasCount={ideas.length}/>
-          <PlatformWeekNotes platform={platform}/>
-          <PlatformPerformance platform={platform}/>
-        </div>
+      {/* ── Calendar full width ── */}
+      <div className="cop-section-pad">
+        <PlatformCalendar posts={allPosts} config={config} platform={platform}
+          onCreatePost={(p) => setPosts((prev) => [...(prev || []), p])}
+          onActionPost={setCalAction}
+          onMovePost={(postId, newDate) =>
+            setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, scheduledDate: newDate } : p))
+          }/>
       </div>
 
       {/* ── Content Ideas Bank ── */}
@@ -843,12 +991,14 @@ export default function SocialView({ platform, posts, setPosts }) {
 
       {/* ── Modals ── */}
       {showNewPost && <NewPostModal config={config} platform={platform} onSave={savePost} onClose={() => setShowNewPost(false)}/>}
+      {editPost    && <NewPostModal config={config} platform={platform} initialPost={editPost} onSave={saveEditPost} onClose={() => setEditPost(null)}/>}
       {preview     && <FeedMockup post={preview} platform={platform} config={config} onClose={() => setPreview(null)}/>}
       {approving   && <ScheduleModal post={approving} config={config} onConfirm={confirmApprove} onClose={() => setApproving(null)}/>}
       {calAction   && (
         <CalPostActionModal post={calAction} config={config}
           onClose={() => setCalAction(null)}
           onPreview={() => { setPreview(calAction); setCalAction(null); }}
+          onEdit={() => { setEditPost(calAction); setCalAction(null); }}
           onMoveToDraft={() => { moveToDraft(calAction.id); setCalAction(null); }}
           onDelete={() => { deletePost(calAction.id); setCalAction(null); }}/>
       )}

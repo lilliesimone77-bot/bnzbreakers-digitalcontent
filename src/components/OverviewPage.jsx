@@ -503,18 +503,20 @@ function UpcomingPosts({ socialPosts }) {
                     </svg>
                   </div>
                 )}
-                <img src={PLATFORM_LOGOS[post._platform]} alt={post._platform} className="cop-upost-platform-badge" />
               </div>
               <div className="cop-upost-body">
                 <div className="cop-upost-top-row">
-                  <span className={`cop-upost-status ${isReady ? "cop-status-ready" : "cop-status-pending"}`}>
-                    {isReady ? "READY TO PUBLISH" : "AWAITING APPROVAL"}
-                  </span>
+                  <div className="cop-upost-top-left">
+                    <span className={`cop-upost-status ${isReady ? "cop-status-ready" : "cop-status-pending"}`}>
+                      {isReady ? "READY TO PUBLISH" : "AWAITING APPROVAL"}
+                    </span>
+                    {post.type && (
+                      <span className="cop-upost-type-badge">{PLATFORM_LABELS[post._platform]} {post.type}</span>
+                    )}
+                  </div>
                   <button className="cop-upost-menu">⋮</button>
                 </div>
                 <div className="cop-upost-title">{post.title || "Untitled"}</div>
-                <div className="cop-upost-sub">{PLATFORM_LABELS[post._platform]} {post.type}</div>
-                {nextGame && <div className="cop-upost-vs">vs {nextGame.opponent}</div>}
                 <div className="cop-upost-meta">
                   <span>
                     <svg viewBox="0 0 14 14" fill="none" width="11" height="11" stroke="#9ca3af" strokeWidth="1.3"><rect x="1" y="2" width="12" height="11" rx="2"/><path d="M1 5.5h12M4 1v2M10 1v2"/></svg>
@@ -703,6 +705,60 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
   };
   const delContent = (id) => { setContent((c) => c.filter((i) => i.id !== id)); setEditing(null); };
 
+  // ── Drag-and-drop for social chips (pointer events, no React state during drag) ──
+  const dragRef    = useRef(null);
+  const ghostRef   = useRef(null);
+  const dragOverEl = useRef(null);
+
+  const clearDragOver = () => {
+    if (dragOverEl.current) { dragOverEl.current.classList.remove("cop-cell-drag-over"); dragOverEl.current = null; }
+  };
+
+  const startChipDrag = (e, platform, postId, title) => {
+    e.preventDefault();
+    dragRef.current = { platform, postId };
+
+    const ghost = document.createElement("div");
+    ghost.textContent = title || "Post";
+    ghost.style.cssText = "position:fixed;pointer-events:none;z-index:9999;background:#6366f1;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.3);";
+    document.body.appendChild(ghost);
+    ghostRef.current = ghost;
+
+    const onMove = (ev) => {
+      ghost.style.left = (ev.clientX + 12) + "px";
+      ghost.style.top  = (ev.clientY - 10) + "px";
+      ghost.style.display = "none";
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.display = "";
+      const cell = el && el.closest(".cop-cell-active");
+      if (dragOverEl.current !== cell) {
+        clearDragOver();
+        if (cell) { cell.classList.add("cop-cell-drag-over"); dragOverEl.current = cell; }
+      }
+    };
+
+    const onUp = (ev) => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      if (ghostRef.current) { document.body.removeChild(ghostRef.current); ghostRef.current = null; }
+      ghost.style.display = "none";
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const cell = el && el.closest(".cop-cell-active");
+      const newDate = cell && cell.dataset.date;
+      clearDragOver();
+      if (newDate && dragRef.current) {
+        const { platform: pl, postId } = dragRef.current;
+        updatePlatformPosts(pl, (posts) =>
+          posts.map((p) => p.id === postId ? { ...p, scheduledDate: newDate } : p)
+        );
+      }
+      dragRef.current = null;
+    };
+
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  };
+
   return (
     <div className="overview-page cop-light">
       {/* ── Header with banner fading from white ── */}
@@ -726,12 +782,15 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
         <UpcomingPosts socialPosts={socialPosts} />
       </div>
 
-      {/* ── Stats + calendar on left, notes on right ── */}
-      <div className="cop-mid-row cop-section-pad">
-        <div className="cop-mid-left">
-          <span className="cop-upcoming-label">POST STATUS</span>
-          <StatsRow socialPosts={socialPosts} />
-          <div className="cop-cal-panel cop-cal-compact">
+      {/* ── Stats row ── */}
+      <div className="cop-section-pad" style={{ paddingBottom: 0 }}>
+        <span className="cop-upcoming-label">POST STATUS</span>
+        <StatsRow socialPosts={socialPosts} />
+      </div>
+
+      {/* ── Full-width calendar ── */}
+      <div className="cop-section-pad">
+        <div className="cop-cal-panel cop-cal-full">
           <div className="cop-panel-head">
             <span className="cop-month-title">{monthLabel}</span>
             <div className="calendar-nav">
@@ -739,7 +798,7 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
               <button className="cop-nav-btn" onClick={() => setViewDate(new Date(year, month + 1, 1))}>›</button>
             </div>
           </div>
-          <div className="calendar-grid cop-cal-grid">
+          <div className="calendar-grid cop-cal-grid cop-cal-grid-full">
             {DAYS.map((d) => <div key={d} className="cop-day-header">{d}</div>)}
             {cells.map((day, i) => {
               const items = day ? contentOnDay(day) : [];
@@ -748,7 +807,8 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
               return (
                 <div
                   key={i}
-                  className={`cop-cell ${day ? "cop-cell-active" : "cop-cell-empty"} ${isToday(day) ? "cop-cell-today" : ""}`}
+                  className={`cop-cell cop-cell-tall ${day ? "cop-cell-active" : "cop-cell-empty"} ${isToday(day) ? "cop-cell-today" : ""}`}
+                  data-date={day ? dateStr(day) : undefined}
                   onClick={() => day && handleDayClick(day)}
                 >
                   {day && (
@@ -773,6 +833,7 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
                       const color = PLATFORM_COLORS[platform];
                       return (
                         <div key={`${platform}-${post.id}`} className="cop-social-chip"
+                          onPointerDown={(e) => startChipDrag(e, platform, post.id, post.title)}
                           onClick={(e) => { e.stopPropagation(); setCalPostAction({ post, platform }); }}>
                           <span style={{ color, flexShrink:0 }}><Icon size={10}/></span>
                           <span className="cop-chip-title">{post.title || "Untitled"}</span>
@@ -797,13 +858,17 @@ export default function OverviewPage({ content, setContent, socialPosts, updateP
             </span>
           </div>
         </div>
-        </div>{/* end cop-mid-left */}
+      </div>
 
-        <div className="cop-mid-right">
+      {/* ── Notes + Performance below calendar ── */}
+      <div className="cop-mid-row cop-section-pad">
+        <div className="cop-mid-left">
           <WeekAheadNotes />
+        </div>
+        <div className="cop-mid-right">
           <PerformanceSnapshot />
         </div>
-      </div>{/* end cop-mid-row */}
+      </div>
 
       {editing && (
         <ContentModal item={editing} onClose={() => setEditing(null)} onSave={saveContent} onDelete={delContent} />

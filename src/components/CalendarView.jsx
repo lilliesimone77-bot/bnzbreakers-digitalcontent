@@ -48,17 +48,22 @@ const DEFAULT_MEETINGS = [
   { id: 5, title: "Season Debrief",           date: "2027-02-20", type: "internal" },
 ];
 
-export default function CalendarView({ content, socialPosts }) {
+export default function CalendarView({ content, socialPosts, updatePlatformPosts }) {
   const today = new Date();
+  const dragRef = useRef(null);     // { platform, postId }
+  const dragOverEl = useRef(null);  // DOM element currently highlighted
 
-  const [launchDates] = useState(() => {
+  const [launchDates, setLaunchDates] = useState(() => {
     try { const s = localStorage.getItem("breakers-launch-dates"); if (s) return JSON.parse(s); } catch {}
     return DEFAULT_LAUNCH_DATES;
   });
-  const [meetings] = useState(() => {
+  useEffect(() => { localStorage.setItem("breakers-launch-dates", JSON.stringify(launchDates)); }, [launchDates]);
+
+  const [meetings, setMeetings] = useState(() => {
     try { const s = localStorage.getItem("breakers-meetings"); if (s) return JSON.parse(s); } catch {}
     return DEFAULT_MEETINGS;
   });
+  useEffect(() => { localStorage.setItem("breakers-meetings", JSON.stringify(meetings)); }, [meetings]);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hoverSub, setHoverSub]       = useState(null); // "social" | "meetings"
@@ -78,6 +83,62 @@ export default function CalendarView({ content, socialPosts }) {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  const ghostRef = useRef(null);
+
+  const clearDragOver = () => {
+    if (dragOverEl.current) { dragOverEl.current.classList.remove("mc-cell-drag-over"); dragOverEl.current = null; }
+  };
+
+  const startChipDrag = (e, platform, postId, color, label) => {
+    e.preventDefault();
+    dragRef.current = { platform, postId };
+
+    // Create ghost chip that follows cursor
+    const ghost = document.createElement("div");
+    ghost.className = "mc-event mc-drag-ghost";
+    ghost.textContent = label;
+    ghost.style.cssText = `position:fixed;pointer-events:none;z-index:9999;background:${color}25;color:${color};border-left:3px solid ${color};padding:2px 6px;border-radius:3px;font-size:10px;font-weight:500;white-space:nowrap;opacity:0.9;`;
+    ghost.style.left = (e.clientX + 12) + "px";
+    ghost.style.top  = (e.clientY - 10) + "px";
+    document.body.appendChild(ghost);
+    ghostRef.current = ghost;
+
+    const onMove = (ev) => {
+      ghost.style.left = (ev.clientX + 12) + "px";
+      ghost.style.top  = (ev.clientY - 10) + "px";
+      // Find cell under cursor (hide ghost first so elementFromPoint ignores it)
+      ghost.style.display = "none";
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.display = "";
+      const cell = el && el.closest(".mc-cell:not(.mc-cell-empty)");
+      if (dragOverEl.current !== cell) {
+        clearDragOver();
+        if (cell) { cell.classList.add("mc-cell-drag-over"); dragOverEl.current = cell; }
+      }
+    };
+
+    const onUp = (ev) => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      if (ghostRef.current) { document.body.removeChild(ghostRef.current); ghostRef.current = null; }
+      // Find cell under cursor
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const cell = el && el.closest(".mc-cell:not(.mc-cell-empty)");
+      const dateStr = cell && cell.dataset.date;
+      clearDragOver();
+      if (dateStr && dragRef.current && updatePlatformPosts) {
+        const { platform, postId } = dragRef.current;
+        updatePlatformPosts(platform, (posts) =>
+          posts.map((p) => p.id === postId ? { ...p, scheduledDate: dateStr } : p)
+        );
+      }
+      dragRef.current = null;
+    };
+
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  };
 
   const toggleFilter    = (k)  => setFilters(f => ({ ...f, [k]: !f[k] }));
   const toggleSocial    = (p)  => setFilters(f => ({ ...f, social:   { ...f.social,   [p]: !f.social[p] } }));
@@ -102,7 +163,7 @@ export default function CalendarView({ content, socialPosts }) {
       if (!filters.social[platform]) continue;
       (socialPosts?.[platform] || [])
         .filter(p => p.status === "scheduled" && p.scheduledDate === dateStr)
-        .forEach(post => ev.push({ type: "social", platform, color: EVENT_COLORS[platform], label: post.title || "Untitled" }));
+        .forEach(post => ev.push({ type: "social", platform, postId: post.id, color: EVENT_COLORS[platform], label: post.title || "Untitled" }));
     }
 
     /* Deadlines */
@@ -285,13 +346,22 @@ export default function CalendarView({ content, socialPosts }) {
                 {DAYS.map(d => <div key={d} className="mc-day-hdr">{d}</div>)}
                 {cells.map((day, i) => {
                   const events = day ? getEvents(ds(day)) : [];
+                  const dateStr = day ? ds(day) : null;
                   return (
-                    <div key={i} className={`mc-cell ${!day ? "mc-cell-empty" : ""} ${isTdy(day) ? "mc-cell-today" : ""}`}>
+                    <div key={i}
+                      data-date={dateStr || ""}
+                      className={`mc-cell ${!day ? "mc-cell-empty" : ""} ${isTdy(day) ? "mc-cell-today" : ""}`}
+                    >
                       {day && <span className="mc-cell-num">{day}</span>}
                       <div className="mc-cell-events">
                         {events.map((ev, ei) => (
                           <div key={ei} className="mc-event"
-                            style={{ background:`${ev.color}15`, color:ev.color, borderLeft:`3px solid ${ev.color}` }}>
+                            style={{ background:`${ev.color}15`, color:ev.color, borderLeft:`3px solid ${ev.color}`,
+                              cursor: ev.type === "social" && ev.postId ? "grab" : "default",
+                              userSelect: "none" }}
+                            onPointerDown={ev.type === "social" && ev.postId
+                              ? (e) => startChipDrag(e, ev.platform, ev.postId, ev.color, ev.label)
+                              : undefined}>
                             <EventIcon ev={ev}/>
                             <span className="mc-event-label">{ev.label}</span>
                           </div>

@@ -14,7 +14,13 @@ import "./App.css";
 
 export default function App() {
   const [view, setView] = useState("home");
-  const [content, setContent] = useState(initialContent);
+
+  const [content, setContent] = useState(() => {
+    try { const s = localStorage.getItem("breakers-content"); if (s) return JSON.parse(s); } catch {}
+    return initialContent;
+  });
+  useEffect(() => { localStorage.setItem("breakers-content", JSON.stringify(content)); }, [content]);
+
   const [socialPosts, setSocialPosts] = useState(() => {
     try {
       const saved = localStorage.getItem("breakers-social-posts");
@@ -22,7 +28,6 @@ export default function App() {
     } catch {}
     return initialSocialPosts;
   });
-
   useEffect(() => {
     localStorage.setItem("breakers-social-posts", JSON.stringify(socialPosts));
   }, [socialPosts]);
@@ -36,7 +41,7 @@ export default function App() {
       <main className="main">
         {view === "home" && <HomePage />}
         {view === "kanban" && <OverviewPage content={content} setContent={setContent} socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />}
-        {view === "master-calendar" && <CalendarView content={content} setContent={setContent} socialPosts={socialPosts} />}
+        {view === "master-calendar" && <CalendarView content={content} setContent={setContent} socialPosts={socialPosts} updatePlatformPosts={updatePlatformPosts} />}
         {view === "ideation" && <BacklogView />}
         {view === "insights" && <InsightsView />}
         {view === "players" && <PlayersView />}
